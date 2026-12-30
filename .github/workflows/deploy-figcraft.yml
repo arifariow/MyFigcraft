@@ -30,7 +30,9 @@ jobs:
       - name: Download FigCraft web release
         run: |
           mkdir -p site
-          curl -sL "https://github.com/storytold/figcraft/releases/latest/download/figcraft-web-0.21.0.zip" -o /tmp/figcraft-web.zip
+          VERSION=$(curl -sL https://api.github.com/repos/storytold/figcraft/releases/latest | grep -oP '"tag_name": "\K[^"]+')
+          echo "Latest figcraft version: $VERSION"
+          curl -sL "https://github.com/storytold/figcraft/releases/latest/download/figcraft-web-${VERSION#v}.zip" -o /tmp/figcraft-web.zip
           unzip /tmp/figcraft-web.zip -d /tmp/figcraft-web
           cp -r /tmp/figcraft-web/figcraft-web-*/. site/
 
