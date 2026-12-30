@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAIISOL Viewer — Auto Refresh</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; font-family: system-ui, sans-serif; }
+  #bar {
+    position: fixed; top: 0; left: 0; right: 0; height: 34px;
+    background: #1a1a2e; color: #eee; display: flex; align-items: center;
+    justify-content: space-between; padding: 0 12px; font-size: 12px; z-index: 10;
+  }
+  #bar .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: #4ade80; margin-right: 6px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  #frame { width: 100%; height: calc(100% - 34px); margin-top: 34px; border: none; }
+  #status { opacity: 0.8; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <span><span class="dot"></span>PAIISOL Service Hub — Live Viewer</span>
+  <span id="status">Memuat…</span>
+</div>
+<iframe id="frame" src="about:blank"></iframe>
+<script>
+(function () {
+  var REPO = "arifariow/MyFigcraft";
+  var FILE = "projects/PAIISOL-Service-Hub.figcraft";
+  var POLL_SECONDS = 60;
+  var frame = document.getElementById("frame");
+  var status = document.getElementById("status");
+  var lastSha = localStorage.getItem("paiisol_sha") || "";
+  var timer = null;
+
+  function loadFrame(sha) {
+    // v=<sha> cache-busts the .figcraft fetch inside present mode
+    frame.src = "./index.html#present=" + FILE + "?v=" + sha;
+  }
+
+  function check() {
+    fetch("https://api.github.com/repos/" + REPO + "/commits?per_page=1", {
+      cache: "no-store"
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      var sha = data[0] && data[0].sha;
+      if (!sha) { status.textContent = "Gagal cek update"; return; }
+      if (sha !== lastSha) {
+        var isNew = lastSha !== "";
+        lastSha = sha;
+        localStorage.setItem("paiisol_sha", sha);
+        loadFrame(sha);
+        status.textContent = isNew
+          ? "Update baru dimuat — " + new Date().toLocaleTimeString("id-ID")
+          : "Live — cek update tiap " + POLL_SECONDS + "s";
+      } else {
+        status.textContent = "Live — cek update tiap " + POLL_SECONDS + "s";
+      }
+    }).catch(function () {
+      status.textContent = "Offline — coba lagi…";
+    });
+  }
+
+  check();
+  timer = setInterval(check, POLL_SECONDS * 1000);
+})();
+</script>
+</body>
+</html>

@@ -40,6 +40,7 @@ jobs:
         run: |
           mkdir -p site/projects
           cp -r projects/* site/projects/ 2>/dev/null || true
+          cp viewer.html site/viewer.html
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

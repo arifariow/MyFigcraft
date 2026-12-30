@@ -20,10 +20,10 @@ docs/BUILD-PLAN.md  # Rencana build lengkap
 
 ## Cara pakai
 
-1. Buka `https://arifariow.github.io/MyFigcraft/`
-2. Drag & drop file `.figcraft` dari folder `projects/` ke browser
-3. Edit — auto-save aktif otomatis
-4. Untuk simpan ke GitHub: download file dan commit ke repo
+1. **Teman buka viewer**: `https://arifariow.github.io/MyFigcraft/viewer.html`
+2. File project tampil sebagai prototype (mode presentasi, view-only)
+3. Setiap Anda push ke repo, halaman teman otomatis reload dengan versi baru dalam ≤60 detik
+4. Untuk edit: buka editor utama, drag & drop file `.figcraft` dari folder `projects/`
 
 ## Setup GitHub Pages
 
