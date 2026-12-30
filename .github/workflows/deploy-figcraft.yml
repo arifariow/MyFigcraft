@@ -1,0 +1,52 @@
+name: Deploy FigCraft Web to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/deploy-figcraft.yml"
+      - "projects/**"
+      - "index.html"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download FigCraft web release
+        run: |
+          mkdir -p site
+          curl -sL "https://github.com/storytold/figcraft/releases/latest/download/figcraft-web-0.21.0.zip" -o /tmp/figcraft-web.zip
+          unzip /tmp/figcraft-web.zip -d /tmp/figcraft-web
+          cp -r /tmp/figcraft-web/figcraft-web-*/. site/
+
+      - name: Copy project files
+        run: |
+          mkdir -p site/projects
+          cp -r projects/* site/projects/ 2>/dev/null || true
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
