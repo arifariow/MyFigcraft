@@ -3,10 +3,6 @@ name: Deploy FigCraft Web to GitHub Pages
 on:
   push:
     branches: [main]
-    paths:
-      - ".github/workflows/deploy-figcraft.yml"
-      - "projects/**"
-      - "index.html"
   workflow_dispatch:
 
 permissions:
