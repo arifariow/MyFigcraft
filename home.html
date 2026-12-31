@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PAIISOL Service Hub r49 — FigCraft Online</title>
-  <meta name="description" content="Pratinjau read-only PAIISOL Service Hub r49: inspeksi elemen, halaman project, dan coretan ringan. Board Online interaktif penuh tersedia di /board.html.">
+  <meta name="description" content="PAIISOL Service Hub r49 — 12 halaman, 471 frame. Editor resmi FigCraft 0.21.0, coretan sementara, dan Studio untuk edit penuh.">
   <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://arifariow.github.io/MyFigcraftShows/">
   <meta property="og:type" content="website">
@@ -40,7 +40,7 @@
       </a>
       <span class="badge-unofficial">Unofficial · MyFigcraft</span>
       <nav class="nav-main" aria-label="Main">
-        <a href="./board.html"><strong>Board</strong></a>
+        
         <a href="./run.html">Studio</a>
         <a href="./frames.html">Galeri</a>
         <a href="./files.html">Files</a>
@@ -53,7 +53,7 @@
           <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m12.72-12.72 1.41-1.41"/></svg>
           <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
-        <a class="btn btn-primary btn-sm" href="./board.html">Buka Board</a>
+        
       </div>
     </div>
   </header>
@@ -65,14 +65,10 @@
         <h1>FigCraft Online <small style="font-weight:500;color:var(--muted-foreground)">· PAIISOL Service Hub r49</small></h1>
         <span class="head-meta"><span class="dot live"></span>v0.21.0 · official web build · read-only</span>
         <div class="head-actions">
-          <button class="btn btn-outline btn-sm tool-active" id="he-mode-view" type="button" title="Mode lihat (interaksi editor)">🖐 Lihat</button>
-          <button class="btn btn-outline btn-sm" id="he-mode-pen" type="button" title="Coret-coret (ephemeral, hilang saat refresh)">✎ Coret</button>
-          <button class="btn btn-outline btn-sm" id="he-pen-undo" type="button" title="Hapus coretan terakhir">↶</button>
-          <button class="btn btn-outline btn-sm" id="he-pen-clear" type="button" title="Bersihkan coretan">✕</button>
-          <button class="btn btn-outline btn-sm" id="he-inspect" type="button" title="Inspect elemen (Dev Mode)">🔎 Inspect</button>
-          <button class="btn btn-outline btn-sm" type="button" data-fullscreen=".editor-card">⛶ Full screen</button>
-          <a class="btn btn-outline btn-sm" href="./editor/index.html" target="_blank" rel="noopener">Buka editor ↗</a>
-          <a class="btn btn-brand btn-sm" href="./board.html">Board Online</a>
+          <button class="btn btn-outline btn-sm tool-active" id="he-mode-view" type="button" title="Mode lihat">🖐 Lihat</button>
+          <button class="btn btn-outline btn-sm" id="he-mode-pen" type="button" title="Coret-coret (hilang saat refresh)">✎ Coret</button>
+          <button class="btn btn-outline btn-sm" type="button" data-fullscreen=".editor-card">⛶ Fullscreen</button>
+          <a class="btn btn-brand btn-sm" href="./run.html">✎ Studio</a>
         </div>
       </div>
 
@@ -84,7 +80,7 @@
       </div>
       <div class="he-foot">
         <span class="he-status" id="he-status">Menyiapkan editor FigCraft…</span>
-        <span class="he-note">Edit penuh lewat <a href="./run.html">Studio</a> · board interaktif di <a href="./board.html">Board</a> · coretan bersifat sementara (hilang saat refresh)</span>
+        <span class="he-note">Edit penuh lewat <a href="./run.html">Studio</a> · coretan sementara (hilang saat refresh)</span>
       </div>
     </section>
 
@@ -96,29 +92,23 @@
             <span class="eyebrow">Project lokal · GitHub Pages · Realtime r49</span>
             <h2>PAIISOL Service Hub · r49</h2>
             <p class="paiisol-desc">
-              Desain aplikasi internal <strong>PAIISOL Service Hub</strong> versi r49 (sumber:
-              <code>PAIISOL-Service-Hub-r49.figcraft</code>) — lengkap dengan 3 halaman (Screens, Design system, Wireflow),
-              57 frame layar &amp; overlay, 46 flow prototipe, 820 interaksi, dan 1.000 aksi prototipe.
-              Bisa langsung dijalankan di browser lewat build resmi FigCraft di atas, atau dipresentasikan sebagai prototipe klik-klik.
+              Desain aplikasi internal <strong>PAIISOL Service Hub</strong> versi r49 — <strong>12 halaman</strong>, <strong>427 frame</strong>, <strong>60 flow</strong>, <strong>831 hotspot</strong>. Editor resmi FigCraft di atas, atau presentasi klik-klik.
             </p>
             <div class="paiisol-meta">
-              <span class="pill-meta">📄 <code>projects/PAIISOL-Service-Hub-r49.figcraft</code></span>
-              <span class="pill-meta">5.9 MB · 4.983 node</span>
-              <span class="pill-meta">57 frame utama · 46 flow</span>
-              <span class="pill-meta">820 interaksi · 1.000 aksi</span>
-              <span class="pill-meta">31 variabel · 5 style</span>
+              <span class="pill-meta">📄 PAIISOL-Service-Hub-r49.figcraft</span>
+              <span class="pill-meta">25 MB · 6.954 node</span>
+              <span class="pill-meta">427 frame · 12 halaman · 60 flow</span>
+              <span class="pill-meta">831 hotspot</span>
             </div>
             <div class="paiisol-actions">
-              <a class="btn btn-brand btn-lg" href="./board.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Buka Board Online r49
-              </a>
-              <a class="btn btn-outline btn-lg" href="./player.html">Mode Presentasi (Prototype)</a>
-              <a class="btn btn-outline btn-lg" href="./frames.html">Galeri 56 Frame</a>
-              <a class="btn btn-outline btn-lg" href="./viewer.html">Viewer Lama</a>
+              <a class="btn btn-brand btn-lg" href="./run.html">✎ Studio (Edit)</a>
+              <a class="btn btn-outline btn-lg" href="./player.html">▶ Presentasi</a>
+              <a class="btn btn-outline btn-lg" href="./frames.html">Galeri 427 Frame</a>
             </div>
             <div class="paiisol-flow-bar">
               <label for="flow-select" class="label-mono">Pilih flow prototipe:</label>
               <select id="flow-select" aria-label="Pilih flow prototipe PAIISOL r49">
-                <option value="">— 46 flow tersedia —</option>
+                <option value="">— 60 flow tersedia —</option>
               </select>
               <a class="btn btn-primary btn-sm" id="flow-play-btn" href="./player.html">Putar flow ini</a>
               <a class="btn btn-ghost btn-sm" href="./projects/PAIISOL-Service-Hub-r49.figcraft" download>Unduh .figcraft (r49)</a>
@@ -156,7 +146,7 @@
       <div>
         <h4>Project</h4>
         <ul>
-          <li><a href="./board.html">Board Online r49</a></li>
+          <li></li>
           <li><a href="./run.html">Studio Editor</a></li>
           <li><a href="./player.html">Presenter Prototype</a></li>
           <li><a href="./frames.html">Galeri Frame</a></li>
