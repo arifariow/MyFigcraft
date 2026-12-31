@@ -2,15 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "bash scripts/build-vercel.sh",
   "outputDirectory": "public",
-  "installCommand": "",
-  "framework": null,
   "cleanUrls": false,
   "trailingSlash": false,
-  "functions": {
-    "api/publish.js": {
-      "runtime": "edge"
-    }
-  },
   "headers": [
     {
       "source": "/editor/(.*)\\.wasm\\.bin",

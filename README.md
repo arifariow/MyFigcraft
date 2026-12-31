@@ -69,7 +69,8 @@ Saat pengguna menekan Simpan (Ctrl+S) di editor, editor mengirim `figcraft:save`
 
 Vercel sudah siap dikonfigurasi lewat [vercel.json](vercel.json) + [scripts/build-vercel.sh](scripts/build-vercel.sh):
 
-1. Import repo `arifariow/MyFigcraft` di Vercel → framework **Other**, build command & output dibaca otomatis dari `vercel.json` (`bash scripts/build-vercel.sh`, output `public`).
+1. Import repo `arifariow/MyFigcraft` di Vercel → framework **Other**, build command `bash scripts/build-vercel.sh`, output `public` (otomatis dibaca dari `vercel.json`).
+   - Catatan: Edge Function `api/publish.js` dideteksi otomatis dari `export const config = { runtime: "edge" }`; jangan tambahkan blok `functions.runtime` di `vercel.json` (Vercel CLI menolak `"edge"` tanpa versi).
 2. Tambah Environment Variables di Vercel Project Settings:
    - `GITHUB_TOKEN` (**wajib** untuk auto-push) — fine-grained PAT / classic PAT dengan izin `contents: write` pada repo `arifariow/MyFigcraft`.
    - `GITHUB_REPO` (opsional, default `arifariow/MyFigcraft`)

@@ -10,22 +10,39 @@ OUT="$ROOT/public"
 rm -rf "$OUT"
 mkdir -p "$OUT/editor" "$OUT/projects" "$OUT/guides"
 
+FALLBACK_VERSION="v0.21.0"
+VERSION="$FALLBACK_VERSION"
+
 echo "==> Fetching latest storytold/figcraft release tag..."
-API_JSON="$(curl -fsSL https://api.github.com/repos/storytold/figcraft/releases/latest || true)"
-VERSION="$(printf '%s' "$API_JSON" | grep -oP '"tag_name": "\K[^"]+' | head -n1 || true)"
-if [ -z "$VERSION" ]; then
-  echo "WARN: cannot resolve latest release; pinning fallback v0.21.0"
-  VERSION="v0.21.0"
+API_JSON="$(curl -fsSL --max-time 30 https://api.github.com/repos/storytold/figcraft/releases/latest || true)"
+if [ -n "$API_JSON" ] && command -v node >/dev/null 2>&1; then
+  DETECTED="$(printf '%s' "$API_JSON" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);process.stdout.write(j.tag_name||"")}catch(e){}})')"
+  if [ -n "$DETECTED" ]; then VERSION="$DETECTED"; fi
 fi
+if [ "$VERSION" = "$FALLBACK_VERSION" ] && [ -n "$API_JSON" ] && ! printf '%s' "$API_JSON" | grep -q '"tag_name"'; then
+  echo "WARN: GitHub API unreachable/rate-limited; using fallback ${FALLBACK_VERSION}"
+fi
+
 NUM="${VERSION#v}"
 ZIP_URL="https://github.com/storytold/figcraft/releases/download/${VERSION}/figcraft-web-${NUM}.zip"
 echo "==> Downloading FigCraft web ${VERSION} from ${ZIP_URL}"
 TMP="$(mktemp -d)"
-curl -fsSL "$ZIP_URL" -o "$TMP/figcraft-web.zip"
-unzip -q "$TMP/figcraft-web.zip" -d "$TMP/unzip"
+curl -fsSL --max-time 180 "$ZIP_URL" -o "$TMP/figcraft-web.zip"
+
+# Extract zip portably (unzip, else python3 zipfile)
+if command -v unzip >/dev/null 2>&1; then
+  unzip -q "$TMP/figcraft-web.zip" -d "$TMP/unzip"
+elif command -v python3 >/dev/null 2>&1; then
+  python3 -m zipfile -e "$TMP/figcraft-web.zip" "$TMP/unzip"
+else
+  echo "ERROR: neither unzip nor python3 available"
+  exit 1
+fi
+
 SRC_DIR="$(find "$TMP/unzip" -maxdepth 1 -type d -name 'figcraft-web-*' | head -n1)"
 if [ -z "$SRC_DIR" ]; then
   echo "ERROR: extracted zip has no figcraft-web-* folder"
+  ls -la "$TMP/unzip" || true
   exit 1
 fi
 cp -r "$SRC_DIR"/. "$OUT/editor/"
@@ -40,9 +57,7 @@ for f in index.html run.html player.html viewer.html frames.html files.html temp
 done
 cp -r assets "$OUT/assets"
 cp -r projects/. "$OUT/projects/"
-cp -r guides/. "$OUT/guides/" 2>/dev/null || true
-
-# Keep server headers for static hosts that read them (Vercel mainly uses vercel.json)
-cp -f editor/_headers "$OUT/editor/_headers" 2>/dev/null || true
+if [ -d guides ]; then cp -r guides/. "$OUT/guides/"; fi
 
 echo "==> Built $OUT ($(du -sh "$OUT" | cut -f1))"
+ls -la "$OUT" | head -n 30
