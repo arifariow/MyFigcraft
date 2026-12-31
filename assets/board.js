@@ -20,12 +20,26 @@
   var zoomLabel = document.getElementById("zoom-label");
   var toastEl = document.getElementById("board-toast");
   var btnEdit = document.getElementById("btn-edit");
+  var btnPrev = document.getElementById("btn-prev");
+  var btnNext = document.getElementById("btn-next");
+  var btnInspect = document.getElementById("btn-inspect");
+  var btnTheme = document.getElementById("btn-theme");
+  var btnHints = document.getElementById("btn-hints");
+
+  var overviewBack = document.getElementById("overview-back");
+  var overviewGrid = document.getElementById("overview-grid");
+  var overviewTitle = document.getElementById("overview-title");
+  var overviewCount = document.getElementById("overview-count");
+
+  var inspector = document.getElementById("inspector");
+  var inspTitle = document.getElementById("insp-title");
+  var inspBody = document.getElementById("insp-body");
 
   var FRAMES = {};      // id -> meta
   var FRAME_LIST = [];
   var HOTSPOTS = {};
   var FLOWS = [];
-  var overlayStack = []; // [{id, hotspots}]
+  var overlayStack = []; // [{id, hotspots, ov}]
 
   var currentId = null;
   var view = { scale: 1, tx: 0, ty: 0 };
@@ -33,6 +47,7 @@
   var activePage = "all";
   var history = [];
   var toastTimer = null;
+  var inspFrameId = null;
 
   // ---- State persistence (localStorage) ----
   var STORE_KEY = "paiisol_board_state_v1";
@@ -40,6 +55,7 @@
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
         frameId: currentId,
+        page: activePage,
         view: view,
         overlays: overlayStack.map(function (o) { return o.id; }),
         history: history.slice(-30)
@@ -68,25 +84,37 @@
     loadingEl.classList.toggle("hidden", !on);
     if (text && loadingText) loadingText.textContent = text;
   }
-  function frameFile(f) {
-    // prefer HD 1x frames when available
-    return "./assets/frames-hd/" + encodeURIComponent(f.file);
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
-  function frameSrc(f) {
-    return "./assets/frames-hd/" + encodeURIComponent(f.file);
+  function frameSrc(f, hd) {
+    return (hd === false ? "./assets/frames/" : "./assets/frames-hd/") + encodeURIComponent(f.file);
   }
   function findFrame(id) { return FRAMES[String(id)] || null; }
   function status(text) { if (statusEl) statusEl.textContent = text; }
+  function hotspotCount(id) { return (HOTSPOTS[String(id)] || []).length; }
   function pageList() {
     return FRAME_LIST.filter(function (f) { return activePage === "all" || f.page === activePage; });
   }
+  function actSummary(acts) {
+    return (acts || []).map(function (a) { return a.type === "closeOverlay" ? "tutup" : a.type; }).join(", ");
+  }
+  function destLabel(a) {
+    var d = findFrame(a.dest);
+    if (a.type === "closeOverlay") return "Tutup overlay";
+    if (d) return d.name + " (" + a.type + ")";
+    return (a.type || "aksi") + " → " + a.dest;
+  }
+
   function buildPageSelect() {
     if (!pageSel) return;
     var counts = {};
     FRAME_LIST.forEach(function (f) { var p = f.page || "Lainnya"; counts[p] = (counts[p] || 0) + 1; });
     var html = '<option value="all">Semua halaman (' + FRAME_LIST.length + ')</option>';
     Object.keys(counts).sort().forEach(function (p) {
-      html += '<option value="' + p + '">' + p + ' (' + counts[p] + ')</option>';
+      html += '<option value="' + esc(p) + '">' + esc(p) + ' (' + counts[p] + ')</option>';
     });
     pageSel.innerHTML = html;
     pageSel.value = activePage;
@@ -97,7 +125,10 @@
       if (!list.length) return;
       var inPage = list.some(function (f) { return String(f.id) === String(currentId); });
       if (!inPage) navigateTo(String(list[0].id), true);
+      updateNavButtons();
+      if (overviewBack && overviewBack.classList.contains("open")) renderOverview();
       toast(activePage === "all" ? "Menampilkan semua " + list.length + " frame" : activePage + " · " + list.length + " frame");
+      scheduleSaveState();
     });
   }
 
@@ -125,7 +156,7 @@
 
   function buildFlowSelect() {
     var opt0 = document.createElement("option");
-    opt0.value = ""; opt0.textContent = "— Pilih flow (" + FLOWS.length + ") —";
+    opt0.value = ""; opt0.textContent = "— Flow (" + FLOWS.length + ") —";
     flowSel.appendChild(opt0);
     FLOWS.forEach(function (f) {
       var o = document.createElement("option");
@@ -136,6 +167,13 @@
     flowSel.addEventListener("change", function () {
       if (flowSel.value) navigateTo(flowSel.value, true);
     });
+  }
+  function syncFlowSelect(id) {
+    if (!flowSel || !flowSel.options.length) return;
+    flowSel.value = "";
+    for (var i = 0; i < flowSel.options.length; i++) {
+      if (flowSel.options[i].value === String(id)) { flowSel.selectedIndex = i; return; }
+    }
   }
 
   // ---------- Rendering main frame ----------
@@ -149,15 +187,22 @@
     }
     currentId = String(id);
     closeAllOverlays();
+    if (activePage !== "all" && f.page !== activePage) {
+      activePage = "all";
+      if (pageSel) pageSel.value = "all";
+      toast("Pindah lintas halaman — filter diset ke Semua halaman");
+    }
     status(f.name + " · " + f.width + "×" + f.height + " · " + (f.page || ""));
+    syncFlowSelect(currentId);
 
     frameBox.style.width = f.width + "px";
     frameBox.style.height = f.height + "px";
     frameImg.onerror = function () {
       // fallback to 0.5x frames if HD missing (once)
-      if (frameImg.src.indexOf("frames-hd") !== -1) frameImg.src = "./assets/frames/" + encodeURIComponent(f.file);
+      if (frameImg.src.indexOf("frames-hd") !== -1) frameImg.src = frameSrc(f, false);
     };
-    frameImg.src = frameSrc(f);
+    frameImg.src = frameSrc(f, true);
+    frameImg.alt = f.name;
 
     // clear old hotspots
     frameBox.querySelectorAll(".hotspot").forEach(function (el) { el.remove(); });
@@ -173,7 +218,7 @@
       el.title = h.name || "hotspot";
       var lbl = document.createElement("span");
       lbl.className = "hotspot-label";
-      lbl.textContent = (h.name || "") + " → " + h.acts.map(function (a) { return a.type === "closeOverlay" ? "tutup" : a.type; }).join(", ");
+      lbl.textContent = (h.name || "") + " → " + actSummary(h.acts);
       el.appendChild(lbl);
       el.addEventListener("click", function (ev) {
         ev.stopPropagation();
@@ -188,6 +233,9 @@
     if (opts.fit) fitToStage();
     if (opts.history && Array.isArray(opts.history)) history = opts.history;
     if (opts.view) { view = opts.view; applyView(); }
+    if (inspector && inspector.classList.contains("open")) renderInspector(currentId);
+    if (overviewBack && overviewBack.classList.contains("open")) renderOverview();
+    updateNavButtons();
     scheduleSaveState();
   }
 
@@ -203,7 +251,6 @@
       if (a.type === "openOverlay" || a.type === "swapOverlay") {
         if (a.type === "swapOverlay") closeAllOverlays();
         openOverlay(String(a.dest));
-        // if also has navigate action later, process it
         continue;
       }
       if (a.type === "navigate" && !didNav) {
@@ -291,13 +338,14 @@
     var f = findFrame(top.id);
     if (!f) { overlayStack.pop(); renderOverlayTop(resetView); return; }
     overlayBack.classList.add("open");
-    if (overlayTitle) overlayTitle.textContent = f.name + " · " + f.width + "×" + f.height;
+    if (overlayTitle) overlayTitle.textContent = f.name + " · " + f.width + "×" + f.height + (overlayStack.length > 1 ? " · +" + (overlayStack.length - 1) : "");
     overlayStage.style.width = f.width + "px";
     overlayStage.style.height = f.height + "px";
     overlayImg.onerror = function () {
-      if (overlayImg.src.indexOf("frames-hd") !== -1) overlayImg.src = "./assets/frames/" + encodeURIComponent(f.file);
+      if (overlayImg.src.indexOf("frames-hd") !== -1) overlayImg.src = frameSrc(f, false);
     };
-    overlayImg.src = "./assets/frames-hd/" + encodeURIComponent(f.file);
+    overlayImg.src = frameSrc(f, true);
+    overlayImg.alt = f.name;
     overlayStage.querySelectorAll(".hotspot").forEach(function (el) { el.remove(); });
     top.hotspots.forEach(function (h) {
       var el = document.createElement("div");
@@ -307,13 +355,14 @@
       el.title = h.name || "hotspot";
       var lbl = document.createElement("span");
       lbl.className = "hotspot-label";
-      lbl.textContent = (h.name || "") + " → " + (h.acts || []).map(function (a) { return a.type === "closeOverlay" ? "tutup" : a.type; }).join(", ");
+      lbl.textContent = (h.name || "") + " → " + actSummary(h.acts);
       el.appendChild(lbl);
       el.addEventListener("click", function (ev) { ev.stopPropagation(); runHotspot(h); });
       overlayStage.appendChild(el);
     });
     if (resetView || !top.ov) fitOverlay();
     else { ov = top.ov; applyOverlayTransform(); }
+    if (inspector && inspector.classList.contains("open")) renderInspector(top.id);
   }
   if (overlayBack) overlayBack.addEventListener("click", function (ev) {
     if (ev.target === overlayBack) closeAllOverlays();
@@ -323,6 +372,12 @@
   document.getElementById("ov-zout").addEventListener("click", function () { overlayZoomAt(0.8); });
   document.getElementById("ov-fit").addEventListener("click", fitOverlay);
   document.getElementById("ov-actual").addEventListener("click", setOverlayActual);
+  document.getElementById("ov-inspect").addEventListener("click", function () {
+    if (!overlayStack.length) return;
+    var id = overlayStack[overlayStack.length - 1].id;
+    closeAllOverlays();
+    openInspector(id);
+  });
 
   // Overlay wheel zoom (plain wheel or ctrl+wheel) centered at cursor
   if (overlayViewport) {
@@ -391,6 +446,7 @@
   }
 
   stage.addEventListener("wheel", function (ev) {
+    if (ev.target.closest("#overview-back") || ev.target.closest("#inspector")) return;
     ev.preventDefault();
     if (ev.ctrlKey || ev.metaKey) {
       var rect = stage.getBoundingClientRect();
@@ -404,7 +460,7 @@
 
   var panning = false, panStart = null;
   stage.addEventListener("pointerdown", function (ev) {
-    if (ev.target.closest(".hotspot") || ev.target.closest(".board-overlay-box") || ev.target.closest("button")) return;
+    if (ev.target.closest(".hotspot") || ev.target.closest(".board-overlay-box") || ev.target.closest("button") || ev.target.closest(".overview-back") || ev.target.closest(".inspector")) return;
     panning = true; panStart = { x: ev.clientX, y: ev.clientY, tx: view.tx, ty: view.ty };
     stage.classList.add("panning");
     stage.setPointerCapture(ev.pointerId);
@@ -423,47 +479,247 @@
   document.getElementById("btn-fit").addEventListener("click", fitToStage);
 
   // ---------- Navigation ----------
-  function navigateTo(id, recordHist) {
+  function navigateTo(id) {
     renderFrame(String(id), { fit: true });
+  }
+  function pageIndexInList() {
+    var list = activePage === "all" ? FRAME_LIST : pageList();
+    if (!list.length) list = FRAME_LIST;
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) { if (String(list[i].id) === String(currentId)) { idx = i; break; } }
+    return { list: list, idx: idx };
+  }
+  function updateNavButtons() {
+    var pi = pageIndexInList();
+    if (btnPrev) btnPrev.disabled = pi.idx <= 0;
+    if (btnNext) btnNext.disabled = pi.idx < 0 || pi.idx >= pi.list.length - 1;
   }
   document.getElementById("btn-back").addEventListener("click", function () {
     if (overlayStack.length) { closeAllOverlays(); return; }
     if (!history.length) { toast("Tidak ada riwayat"); return; }
     var prev = history.pop();
-    currentId = prev.id;
     renderFrame(prev.id, { noHistory: true, fit: false, view: prev.view });
     scheduleSaveState();
   });
-  document.getElementById("btn-overview").addEventListener("click", function () {
-    location.href = "./frames.html";
-  });
+  if (btnPrev) btnPrev.addEventListener("click", function () { stepFrame(-1); });
+  if (btnNext) btnNext.addEventListener("click", function () { stepFrame(1); });
   document.getElementById("btn-fullscreen").addEventListener("click", function () {
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function () {});
   });
-  var hintsBtn = document.getElementById("btn-hints");
-  hintsBtn.addEventListener("click", function () {
+  btnHints.addEventListener("click", function () {
     var on = stage.classList.toggle("show-hotspots");
-    hintsBtn.classList.toggle("active", on);
+    btnHints.classList.toggle("active", on);
   });
+
+  // ---------- Theme cycle (light → dark → system) ----------
+  function applyTheme(mode) {
+    var resolved = mode === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : mode;
+    document.documentElement.classList.toggle("dark", resolved === "dark");
+    document.documentElement.style.colorScheme = resolved;
+  }
+  function themeLabel() {
+    var cur = localStorage.getItem("theme") || "light";
+    return cur === "light" ? "◐ Terang" : cur === "dark" ? "◑ Gelap" : "◒ Sistem";
+  }
+  if (btnTheme) {
+    btnTheme.textContent = "◐";
+    btnTheme.title = "Tema: " + themeLabel();
+    btnTheme.addEventListener("click", function () {
+      var cur = localStorage.getItem("theme") || "light";
+      var next = cur === "light" ? "dark" : cur === "dark" ? "system" : "light";
+      localStorage.setItem("theme", next);
+      applyTheme(next);
+      btnTheme.title = "Tema: " + themeLabel();
+      toast("Tema: " + (next === "light" ? "Terang" : next === "dark" ? "Gelap" : "Ikut sistem"));
+    });
+  }
+
+  // ---------- Overview grid ----------
+  function openOverview() {
+    if (!overviewBack) return;
+    overviewBack.classList.add("open");
+    renderOverview();
+  }
+  function closeOverview() {
+    if (overviewBack) overviewBack.classList.remove("open");
+  }
+  function toggleOverview() {
+    if (!overviewBack) return;
+    if (overviewBack.classList.contains("open")) closeOverview(); else openOverview();
+  }
+  function renderOverview() {
+    if (!overviewBack) return;
+    var list = activePage === "all" ? FRAME_LIST : pageList();
+    if (overviewTitle) overviewTitle.textContent = activePage === "all" ? "Overview · Semua halaman" : "Overview · " + activePage;
+    if (overviewCount) overviewCount.textContent = list.length + " frame · klik untuk membuka";
+    overviewGrid.innerHTML = list.map(function (f) {
+      return '<button type="button" class="ov-card' + (String(f.id) === String(currentId) ? ' current' : '') + '" data-id="' + esc(f.id) + '">' +
+        '<img loading="lazy" decoding="async" src="' + esc(frameSrc(f, false)) + '" alt="' + esc(f.name) + '">' +
+        '<b>' + esc(f.name) + '</b>' +
+        '<small>' + f.width + '×' + f.height + ' · ' + hotspotCount(f.id) + ' hotspot</small>' +
+        '</button>';
+    }).join("");
+  }
+  if (overviewBack) {
+    document.getElementById("btn-overview").addEventListener("click", toggleOverview);
+    document.getElementById("overview-close").addEventListener("click", closeOverview);
+    overviewGrid.addEventListener("click", function (ev) {
+      var card = ev.target.closest(".ov-card"); if (!card) return;
+      var id = card.getAttribute("data-id");
+      closeOverview();
+      renderFrame(id, { fit: true });
+    });
+  }
+
+  // ---------- Inspector drawer ----------
+  function openInspector(id) {
+    if (!inspector) return;
+    inspFrameId = String(id);
+    renderInspector(inspFrameId);
+    inspector.classList.add("open");
+    if (btnInspect) btnInspect.classList.add("tool-active");
+  }
+  function closeInspector() {
+    if (!inspector) return;
+    inspector.classList.remove("open");
+    if (btnInspect) btnInspect.classList.remove("tool-active");
+  }
+  function toggleInspector() {
+    if (!inspector) return;
+    if (inspector.classList.contains("open")) closeInspector();
+    else {
+      var id = overlayStack.length ? overlayStack[overlayStack.length - 1].id : currentId;
+      if (id) openInspector(id);
+    }
+  }
+  function renderInspector(id) {
+    var f = findFrame(id);
+    if (!f) { inspBody.innerHTML = '<div class="insp-empty">Frame tidak ditemukan.</div>'; return; }
+    if (inspTitle) inspTitle.textContent = "Inspeksi · " + f.name;
+    var hs = HOTSPOTS[String(id)] || [];
+    var flows = FLOWS.filter(function (fl) { return String(fl.start) === String(id); });
+
+    var html = '';
+    html += '<img class="insp-thumb" src="' + esc(frameSrc(f, true)) + '" alt="' + esc(f.name) + '" onerror="this.onerror=null;this.src=\'' + esc(frameSrc(f, false)) + '\'">';
+    html += '<div class="insp-meta">' +
+      '<span>Halaman</span><strong>' + esc(f.page || "-") + '</strong>' +
+      '<span>Ukuran</span><strong>' + f.width + ' × ' + f.height + ' px</strong>' +
+      '<span>ID frame</span><strong>' + esc(f.id) + '</strong>' +
+      '<span>Hotspot</span><strong>' + hs.length + '</strong>' +
+      '<span>Flow</span><strong>' + flows.length + '</strong>' +
+      '</div>';
+
+    html += '<div class="insp-section"><h4>Utilitas</h4><div class="insp-list">' +
+      '<button type="button" class="insp-item" data-act="zoom-frame">Buka sebagai frame utama <small>frame</small></button>' +
+      '<button type="button" class="insp-item" data-act="open-overlay">Buka di overlay interaktif <small>overlay</small></button>' +
+      '<button type="button" class="insp-item" data-act="copy-link">Salin tautan frame <small>URL</small></button>' +
+      '<a class="insp-item" href="./run.html?file=' + encodeURIComponent('projects/PAIISOL-Service-Hub-r49.figcraft') + '" target="_blank" rel="noopener">Edit di Studio <small>run.html</small></a>' +
+      '</div></div>';
+
+    if (flows.length) {
+      html += '<div class="insp-section"><h4>Flow dimulai di sini</h4><div class="insp-list">';
+      flows.forEach(function (fl) {
+        html += '<button type="button" class="insp-item" data-flow="' + esc(fl.name) + '" data-dest="' + esc(fl.start) + '"><span>' + esc(fl.name) + '</span><small>flow</small></button>';
+      });
+      html += '</div></div>';
+    }
+
+    html += '<div class="insp-section"><h4>Interaksi (' + hs.length + ')</h4>';
+    if (!hs.length) {
+      html += '<div class="insp-empty">Frame ini tidak punya hotspot.</div>';
+    } else {
+      html += '<div class="insp-list">';
+      hs.forEach(function (h, i) {
+        var acts = h.acts || [];
+        var dest = acts.length ? acts.map(destLabel).join(" · ") : "—";
+        html += '<button type="button" class="insp-item" data-hs="' + i + '" title="' + esc(dest) + '"><span>' + esc(h.name || ("Hotspot " + (i + 1))) + '</span><small>' + esc(acts.length ? acts[0].type : "—") + '</small></button>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+
+    inspBody.innerHTML = html;
+    inspBody.scrollTop = 0;
+
+    inspBody.querySelectorAll("[data-act]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var act = btn.getAttribute("data-act");
+        if (act === "zoom-frame") {
+          closeAllOverlays();
+          closeInspector();
+          renderFrame(String(id), { fit: true });
+        } else if (act === "open-overlay") {
+          openOverlay(String(id));
+        } else if (act === "copy-link") {
+          var link = location.origin + location.pathname + "?frame=" + encodeURIComponent(id);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(link).then(function () { toast("Tautan frame disalin"); }, function () { toast(link); });
+          } else toast(link);
+        }
+      });
+    });
+    inspBody.querySelectorAll("[data-flow]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        closeAllOverlays();
+        closeInspector();
+        renderFrame(String(btn.getAttribute("data-dest")), { fit: true });
+      });
+    });
+    inspBody.querySelectorAll("[data-hs]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = parseInt(btn.getAttribute("data-hs"), 10);
+        var h = hs[idx]; if (!h) return;
+        runHotspot(h);
+      });
+    });
+  }
+  if (inspector) {
+    if (btnInspect) btnInspect.addEventListener("click", toggleInspector);
+    document.getElementById("insp-close").addEventListener("click", closeInspector);
+  }
 
   // ---------- Frame picker ----------
   var pickerBack = document.getElementById("picker-back");
   var pickerInput = document.getElementById("picker-input");
   var pickerList = document.getElementById("picker-list");
+  var pickerResults = [];
+  var pickerSel = 0;
+
   function renderPicker() {
     var q = (pickerInput.value || "").toLowerCase().trim();
-    var list = FRAME_LIST.filter(function (f) {
+    pickerResults = FRAME_LIST.filter(function (f) {
       if (!q) return true;
-      return f.name.toLowerCase().indexOf(q) !== -1 || String(f.id).indexOf(q) !== -1;
-    }).slice(0, 80);
-    pickerList.innerHTML = list.map(function (f) {
-      return '<div class="picker-item" data-id="' + f.id + '"><div>' + f.name + '</div><span>' + f.width + '×' + f.height + ' · ' + (f.page || '') + '</span></div>';
-    }).join("") || '<div style="padding:16px;color:#9ca3af">Tidak ada frame cocok</div>';
+      return f.name.toLowerCase().indexOf(q) !== -1 || String(f.id).indexOf(q) !== -1 || (f.page || "").toLowerCase().indexOf(q) !== -1;
+    }).slice(0, 120);
+    if (pickerSel >= pickerResults.length) pickerSel = 0;
+
+    var html = '';
+    var lastPage = null;
+    pickerResults.forEach(function (f, i) {
+      if (f.page !== lastPage) {
+        lastPage = f.page;
+        html += '<div class="picker-group">' + esc(f.page || "Lainnya") + '</div>';
+      }
+      var cls = "picker-item" + (i === pickerSel ? " sel" : "") + (String(f.id) === String(currentId) ? " current" : "");
+      html += '<div class="' + cls + '" data-idx="' + i + '" data-id="' + esc(f.id) + '"><div>' + esc(f.name) + '</div><span>' + f.width + '×' + f.height + ' · ' + hotspotCount(f.id) + ' hs</span></div>';
+    });
+    pickerList.innerHTML = html || '<div style="padding:16px;color:var(--muted-foreground)">Tidak ada frame cocok</div>';
+  }
+  function scrollPickerSel() {
+    var el = pickerList.querySelector(".picker-item.sel");
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+  }
+  function pickSelected() {
+    var f = pickerResults[pickerSel];
+    if (!f) return;
+    closePicker();
+    renderFrame(String(f.id), { fit: true });
   }
   function openPicker() {
     pickerBack.classList.add("open");
     pickerInput.value = "";
+    pickerSel = 0;
     renderPicker();
     setTimeout(function () { pickerInput.focus(); }, 20);
   }
@@ -471,7 +727,13 @@
   document.getElementById("btn-picker").addEventListener("click", openPicker);
   document.getElementById("picker-close").addEventListener("click", closePicker);
   pickerBack.addEventListener("click", function (ev) { if (ev.target === pickerBack) closePicker(); });
-  pickerInput.addEventListener("input", renderPicker);
+  pickerInput.addEventListener("input", function () { pickerSel = 0; renderPicker(); });
+  pickerInput.addEventListener("keydown", function (ev) {
+    if (ev.key === "ArrowDown") { ev.preventDefault(); pickerSel = Math.min(pickerResults.length - 1, pickerSel + 1); renderPicker(); scrollPickerSel(); }
+    else if (ev.key === "ArrowUp") { ev.preventDefault(); pickerSel = Math.max(0, pickerSel - 1); renderPicker(); scrollPickerSel(); }
+    else if (ev.key === "Enter") { ev.preventDefault(); pickSelected(); }
+    else if (ev.key === "Escape") { closePicker(); }
+  });
   pickerList.addEventListener("click", function (ev) {
     var item = ev.target.closest(".picker-item"); if (!item) return;
     var id = item.getAttribute("data-id");
@@ -481,32 +743,38 @@
 
   // ---------- Keyboard ----------
   document.addEventListener("keydown", function (ev) {
-    if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) {
-      if (ev.key === "Escape") closePicker();
-      return;
-    }
+    if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") { ev.preventDefault(); openPicker(); return; }
     if (ev.key === "Escape") {
       if (pickerBack.classList.contains("open")) { closePicker(); return; }
       if (overlayStack.length) { closeAllOverlays(); return; }
+      if (overviewBack && overviewBack.classList.contains("open")) { closeOverview(); return; }
+      if (inspector && inspector.classList.contains("open")) { closeInspector(); return; }
       return;
     }
-    if (overlayStack.length) return; // overlay open: ignore frame stepping shortcuts
+    if (ev.key === "o" || ev.key === "O") { ev.preventDefault(); toggleOverview(); return; }
+    if (ev.key === "i" || ev.key === "I") { ev.preventDefault(); toggleInspector(); return; }
+    if (overlayStack.length) {
+      if (ev.key === "+" || ev.key === "=") { overlayZoomAt(1.2); return; }
+      if (ev.key === "-") { overlayZoomAt(0.83); return; }
+      if (ev.key === "0") { fitOverlay(); return; }
+      return;
+    }
+    if (overviewBack && overviewBack.classList.contains("open")) return;
+    if (inspector && inspector.classList.contains("open")) return;
     if (ev.key === "ArrowRight" || ev.key === " " || ev.key === "n" || ev.key === "N") {
       ev.preventDefault(); stepFrame(1); return;
     }
     if (ev.key === "ArrowLeft") { ev.preventDefault(); stepFrame(-1); return; }
     if (ev.key === "r" || ev.key === "R") { ev.preventDefault(); fitToStage(); return; }
-    if (ev.key === "+" || ev.key === "=") { if (overlayStack.length) { overlayZoomAt(1.2); } else { zoomAt(1.2); } return; }
-    if (ev.key === "-") { if (overlayStack.length) { overlayZoomAt(0.83); } else { zoomAt(0.83); } return; }
-    if (ev.key === "0") { if (overlayStack.length) { fitOverlay(); return; } }
-    if (ev.key === "h" || ev.key === "H") { hintsBtn.click(); return; }
+    if (ev.key === "+" || ev.key === "=") { zoomAt(1.2); return; }
+    if (ev.key === "-") { zoomAt(0.83); return; }
+    if (ev.key === "h" || ev.key === "H") { btnHints.click(); return; }
   });
   function stepFrame(delta) {
-    var list = activePage === "all" ? FRAME_LIST : pageList();
-    if (!list.length) list = FRAME_LIST;
-    var idx = -1;
-    for (var i = 0; i < list.length; i++) { if (String(list[i].id) === String(currentId)) { idx = i; break; } }
+    var pi = pageIndexInList();
+    var list = pi.list, idx = pi.idx;
+    if (!list.length) return;
     if (idx < 0) { renderFrame(String(list[0].id), { fit: true }); return; }
     var t = Math.max(0, Math.min(list.length - 1, idx + delta));
     if (t === idx) return;
@@ -520,15 +788,18 @@
     var params = new URLSearchParams(location.search);
     var initial = params.get("start") || params.get("frame") || params.get("file") || "";
     if (initial && /PAIISOL/i.test(initial)) {
-      // ?file=PAIISOL-Service-Hub-r49.figcraft -> default flow start (Portal Utama)
       initial = (FLOWS[0] && FLOWS[0].start) ? String(FLOWS[0].start) : "3";
     }
     if (!initial) {
-      // restore last state if no explicit param
       var st = loadState();
       if (st && st.frameId && FRAMES[String(st.frameId)]) {
         initial = String(st.frameId);
-        // restore overlays after rendering
+        if (st.page && pageSel) {
+          // restore page filter if that option still exists
+          for (var p = 0; p < pageSel.options.length; p++) {
+            if (pageSel.options[p].value === st.page) { activePage = st.page; pageSel.selectedIndex = p; break; }
+          }
+        }
         if (st.overlays && st.overlays.length) {
           renderFrame(initial, { fit: false, noHistory: true });
           if (st.view) { view = st.view; applyView(); } else fitToStage();
@@ -543,16 +814,13 @@
     }
     if (!findFrame(initial)) initial = "3";
     renderFrame(initial, { fit: true, noHistory: true });
-    if (flowSel) {
-      var matched = false;
-      for (var i = 0; i < flowSel.options.length; i++) {
-        if (flowSel.options[i].value === String(initial)) { flowSel.selectedIndex = i; matched = true; break; }
-      }
+    if (params.get("overlay") && findFrame(params.get("overlay"))) {
+      openOverlay(params.get("overlay"));
     }
     window.addEventListener("resize", function () { /* keep current zoom; Fit button to refit */ });
-    toast("Board r49 siap — klik hotspot pada layar untuk navigasi");
+    toast("Board r49 siap — klik hotspot, 🔎 Detail untuk inspeksi frame");
   }).catch(function (e) {
     setLoading(true, "Gagal memuat board: " + (e && e.message ? e.message : e));
-    toast("Gagal memuat board", true);
+    toast("Gagal memuat board");
   });
 })();
