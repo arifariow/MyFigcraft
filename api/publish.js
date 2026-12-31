@@ -11,7 +11,7 @@ module.exports = async function handler(req, res) {
     return;
   }
   const token = process.env.GITHUB_TOKEN || "";
-  const repo = process.env.GITHUB_REPO || "arifariow/MyFigcraft";
+  const repo = process.env.GITHUB_REPO || "arifariow/MyFigcraftShows";
   const branch = process.env.GITHUB_BRANCH || "main";
   const secret = process.env.PUBLISH_SECRET || "";
 
