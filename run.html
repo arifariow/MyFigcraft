@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Run PAIISOL — FigCraft Online Editor</title>
+  <title>Run PAIISOL — FigCraft Studio Editor</title>
   <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
   <link rel="stylesheet" href="./assets/site.css">
+  <link rel="stylesheet" href="./assets/studio.css">
   <script>
     (function () {
       try {
@@ -19,11 +20,13 @@
 </head>
 <body>
   <div class="runner-shell">
-    <div class="runner-bar">
-      <a class="brand" href="./index.html"><img src="./assets/logo.svg" alt="FigCraft"><span>PAIISOL · Editor</span></a>
+    <!-- Top bar -->
+    <div class="studio-top">
+      <a class="brand" href="./index.html"><img src="./assets/logo.svg" alt="FigCraft"><span>PAIISOL Studio</span></a>
       <select id="file-select" aria-label="Pilih file PAIISOL">
         <option value="projects/PAIISOL-Service-Hub-r49.figcraft">PAIISOL-Service-Hub-r49.figcraft (5.9 MB · 57 frame)</option>
         <option value="projects/PAIISOL-Service-Hub-v51.figcraft">PAIISOL-Service-Hub-v51.figcraft (v51 · 10 halaman)</option>
+        <option value="projects/PAIISOL-Service-Hub.figcraft">PAIISOL-Service-Hub.figcraft (WF-r73)</option>
         <option value="projects/PAIISOL-Flow-Atlas.figcraft">PAIISOL-Flow-Atlas.figcraft (atlas alur)</option>
         <option value="projects/PAIISOL-Boards.figcraft">PAIISOL-Boards.figcraft (whiteboard)</option>
         <option value="projects/PAIISOL-Alur.figcraft">PAIISOL-Alur.figcraft (diagram alur)</option>
@@ -35,215 +38,198 @@
           <option value="projects/examples/glass-and-vectors.figcraft">glass-and-vectors.figcraft (effects &amp; vectors)</option>
         </optgroup>
       </select>
-      <span class="runner-status" id="status">Memuat file…</span>
-      <div class="controls">
-        <button class="btn btn-outline btn-sm" id="btn-webgl" type="button" title="Paksa renderer WebGL2 jika WebGPU bermasalah">Reload ?webgl</button>
-        <a class="btn btn-outline btn-sm" href="./player.html">Mode Presentasi</a>
-        <a class="btn btn-outline btn-sm" id="btn-download-saved" href="./projects/PAIISOL-Service-Hub-r49.figcraft" download hidden>Unduh hasil edit</a>
-        <button class="btn btn-brand btn-sm" id="btn-reload" type="button">Muat ulang</button>
-        <a class="btn btn-ghost btn-sm" href="./frames.html">Galeri</a>
-        <a class="btn btn-ghost btn-sm" href="./files.html">Files</a><a class="btn btn-ghost btn-sm" href="./index.html">Beranda</a>
+      <span class="studio-status" id="status">Memuat file…</span>
+      <span class="spacer"></span>
+      <div class="group">
+        <button class="tool-btn" id="btn-smart-paste" type="button" title="Baca clipboard (teks/CSS/SVG/gambar/HTML) lalu tempel ke desain">📋 Smart Paste</button>
+        <button class="tool-btn" id="btn-open-pastehub" type="button" title="Paste Hub: CSS, SVG, Teks, Markdown, HTML, file">📥 Paste Hub</button>
+        <button class="tool-btn" id="btn-open-code" type="button" title="Inspect code (CSS/HTML/React/SwiftUI/Flutter/dll)">🧩 Code</button>
+        <button class="tool-btn" id="btn-open-palette" type="button" title="Command palette (808 perintah FigCraft)">⌘ Palette</button>
+        <button class="tool-btn" id="btn-open-shortcuts" type="button" title="Daftar shortcut">? Shortcut</button>
+        <a class="tool-btn" href="./player.html">▶ Player</a>
       </div>
     </div>
-    <div class="runner-frame">
-      <iframe id="editor-frame" title="FigCraft editor host" src="./editor/index.html?host=parent&amp;save=managed" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
+
+    <!-- Action toolbar -->
+    <div class="studio-tools">
+      <div class="group">
+        <button class="tool-btn" id="act-undo" type="button">↶ Undo</button>
+        <button class="tool-btn" id="act-redo" type="button">↷ Redo</button>
+        <span class="tool-sep"></span>
+        <button class="tool-btn" id="act-copy" type="button">Copy</button>
+        <button class="tool-btn" id="act-cut" type="button">Cut</button>
+        <button class="tool-btn" id="act-paste" type="button">Paste</button>
+        <button class="tool-btn" id="act-duplicate" type="button">Duplicate</button>
+        <button class="tool-btn" id="act-delete" type="button">Delete</button>
+      </div>
+      <div class="group">
+        <button class="tool-btn" id="act-zoom-out" type="button">−</button>
+        <span class="zoom-label" id="zoom-label">100%</span>
+        <button class="tool-btn" id="act-zoom-in" type="button">+</button>
+        <button class="tool-btn" id="act-zoom-fit" type="button">Fit</button>
+        <button class="tool-btn" id="act-zoom-sel" type="button">Sel</button>
+        <button class="tool-btn" id="act-zoom-100" type="button">100%</button>
+      </div>
+      <div class="group">
+        <button class="tool-btn" id="act-save" type="button" title="Simpan (.figcraft) — di-unduh otomatis">💾 Save</button>
+        <button class="tool-btn" id="act-export-png" type="button">PNG</button>
+        <button class="tool-btn" id="act-export-svg" type="button">SVG</button>
+        <button class="tool-btn" id="act-export-pdf" type="button">PDF semua frame</button>
+        <button class="tool-btn" id="act-export-proto" type="button">HTML Proto</button>
+        <button class="tool-btn" id="act-canvas-shot" type="button">Screenshot UI</button>
+      </div>
+      <div class="group">
+        <button class="tool-btn" id="act-present" type="button">Present</button>
+        <button class="tool-btn" id="act-preview" type="button">Preview</button>
+        <button class="tool-btn" id="act-link-proto" type="button">Copy Proto Link</button>
+        <button class="tool-btn" id="act-inspect" type="button">Properties</button>
+        <button class="tool-btn" id="act-find" type="button">Find</button>
+        <button class="tool-btn" id="act-dev-ready" type="button">Ready for dev</button>
+        <button class="tool-btn" id="act-vars" type="button">Variables</button>
+        <button class="tool-btn" id="act-board" type="button">New Board</button>
+      </div>
+      <div class="group">
+        <button class="tool-btn" id="btn-reload" type="button">Reload</button>
+        <button class="tool-btn" id="btn-webgl" type="button" title="Paksa WebGL2 jika WebGPU bermasalah">Reload ?webgl</button>
+        <a class="tool-btn" id="btn-download-saved" href="./projects/PAIISOL-Service-Hub-r49.figcraft" download hidden>Unduh hasil edit</a>
+        <a class="tool-btn" href="./frames.html">Galeri</a>
+        <a class="tool-btn" href="./files.html">Files</a>
+        <a class="tool-btn" href="./index.html">Beranda</a>
+      </div>
+    </div>
+
+    <!-- Canvas / editor iframe -->
+    <div class="studio-frame-wrap" id="frame-wrap">
+      <iframe id="editor-frame" title="FigCraft editor host" src="./editor/index.html?host=parent&amp;save=managed&amp;control" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
+      <div class="drop-overlay">Lepaskan file di sini — .figcraft · .svg · .png · .jpg · .webp · .css · .md · .json</div>
+
+      <!-- Code inspector drawer -->
+      <aside class="drawer" id="code-drawer" aria-label="Code inspector">
+        <div class="drawer-head">
+          <span>Code Inspector</span>
+          <select id="code-lang" aria-label="Bahasa">
+            <option value="css">CSS</option>
+            <option value="html">HTML + CSS</option>
+            <option value="react">React</option>
+            <option value="tailwind">React + Tailwind</option>
+            <option value="vue">Vue</option>
+            <option value="leptos">Leptos</option>
+            <option value="swiftui">SwiftUI</option>
+            <option value="uikit">UIKit</option>
+            <option value="compose">Compose</option>
+            <option value="android">Android XML</option>
+            <option value="arkui">ArkUI</option>
+            <option value="flutter">Flutter</option>
+            <option value="uno">Uno C# Markup</option>
+          </select>
+          <button class="tool-btn" id="btn-run-code" type="button">Generate</button>
+          <button class="tool-btn" id="btn-copy-code" type="button">Copy</button>
+          <button class="tool-btn x" id="btn-close-code" type="button">✕</button>
+        </div>
+        <div class="drawer-body">
+          <p class="hint">Pilih layer di kanvas editor lalu klik <strong>Generate</strong> (atau ganti bahasa) untuk menghasilkan kode. Bisa juga membuka Properties layer via <strong>Properties</strong> di toolbar.</p>
+          <pre id="code-output">// belum ada output</pre>
+        </div>
+      </aside>
+
+      <!-- Paste Hub drawer -->
+      <aside class="drawer" id="paste-drawer" aria-label="Paste Hub">
+        <div class="drawer-head">
+          <span>Paste Hub</span>
+          <button class="tool-btn x" id="btn-close-pastehub" type="button">✕</button>
+        </div>
+        <div class="drawer-body">
+          <p class="hint">Tempel dari clipboard atau ketik lalu kirim langsung ke editor sebagai layer FigCraft. Smart Paste otomatis mendeteksi CSS, SVG, gambar, HTML design layers, Markdown, atau teks. Kamu juga bisa drag&amp;drop file ke kanvas.</p>
+          <div class="paste-row">
+            <button class="tool-btn" id="btn-smart-paste2" type="button">📋 Smart Paste dari Clipboard</button>
+            <button class="tool-btn" id="paste-file-input-btn" type="button">📂 Pilih file (.figcraft/.svg/.png/.css/.md)</button>
+            <input type="file" id="paste-file-input" hidden accept=".figcraft,.svg,.png,.jpg,.jpeg,.webp,.gif,.css,.md,.json,.html">
+          </div>
+          <label class="hint" for="paste-css-input">CSS → layer editable</label>
+          <textarea id="paste-css-input" placeholder=".card { width: 240px; height: 120px; background: #0d99ff; border-radius: 12px; padding: 16px; }"></textarea>
+          <div class="paste-row"><button class="tool-btn" id="paste-css-btn" type="button">Kirim CSS ke kanvas</button></div>
+
+          <label class="hint" for="paste-svg-input">SVG → frame vektor editable</label>
+          <textarea id="paste-svg-input" placeholder="<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;64&quot; height=&quot;64&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;12&quot; fill=&quot;#0d99ff&quot;/></svg>"></textarea>
+          <div class="paste-row"><button class="tool-btn" id="paste-svg-btn" type="button">Kirim SVG ke kanvas</button></div>
+
+          <label class="hint" for="paste-text-input">Teks biasa / otomatis deteksi</label>
+          <textarea id="paste-text-input" placeholder="Teks baru, atau tempel CSS/SVG/Markdown di sini untuk auto-deteksi"></textarea>
+          <div class="paste-row"><button class="tool-btn" id="paste-text-btn" type="button">Kirim teks (auto-detect)</button></div>
+
+          <label class="hint" for="paste-md-input">Markdown → dokumen</label>
+          <textarea id="paste-md-input" placeholder="# Judul&#10;&#10;Paragraf..."></textarea>
+          <div class="paste-row"><button class="tool-btn" id="paste-md-btn" type="button">Buat dokumen Markdown</button></div>
+
+          <label class="hint" for="paste-html-input">HTML design layers (dari Figma/design app di clipboard)</label>
+          <textarea id="paste-html-input" placeholder="Tempel HTML clipboard dari Figma .fig copy"></textarea>
+          <div class="paste-row"><button class="tool-btn" id="paste-html-btn" type="button">Tempel sebagai design layers</button></div>
+        </div>
+      </aside>
     </div>
   </div>
 
+  <!-- Command palette modal -->
+  <div class="modal-back" id="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="modal">
+      <div class="modal-head">
+        <input id="palette-input" type="search" placeholder="Cari perintah FigCraft… (mis. pasteCss, export, interaction, frame.create)" autocomplete="off">
+        <button class="tool-btn" onclick="document.getElementById('palette').classList.remove('open')" type="button">Esc</button>
+      </div>
+      <div class="param-box" id="palette-params">
+        <label class="hint" for="palette-param-input">Params JSON (opsional) — contoh: {"ids":[2],"format":"png"}</label>
+        <textarea id="palette-param-input" placeholder="{}"></textarea>
+        <div class="paste-row"><button class="tool-btn" id="palette-run" type="button">Jalankan perintah</button></div>
+      </div>
+      <div class="modal-body" id="palette-list"></div>
+      <div class="modal-foot">
+        <span><strong>Ctrl+Shift+P</strong> buka palette</span>
+        <span><strong>Ctrl+Shift+E</strong> ekspor PNG cepat</span>
+        <span><strong>Ctrl+Shift+K</strong> pilih file tempel</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shortcuts modal -->
+  <div class="modal-back" id="shortcuts" role="dialog" aria-modal="true" aria-label="Shortcuts">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>Shortcut &amp; Tips</strong>
+        <button class="tool-btn" id="btn-close-shortcuts" type="button" style="margin-left:auto">Tutup</button>
+      </div>
+      <div class="modal-body" style="padding:16px;font-size:13.5px;line-height:1.75">
+        <p><strong>Di dalam kanvas editor FigCraft</strong> (klik dulu kanvasnya):</p>
+        <ul style="padding-left:20px;margin:8px 0 14px">
+          <li><code>Click</code> pilih layer · <code>Double-click</code> edit teks · <code>Space+Drag</code> pan</li>
+          <li><code>Cmd/Ctrl+C, X, V</code> copy / cut / paste layer FigCraft</li>
+          <li><code>Cmd/Ctrl+V</code> saat clipboard berisi gambar → gambar masuk sebagai layer</li>
+          <li><code>Shift+Cmd/Ctrl+V</code> paste over selection · <code>Shift+R</code> paste replace</li>
+          <li><code>Cmd/Ctrl+D</code> duplicate · <code>Delete</code> hapus · <code>Cmd/Ctrl+Z</code> undo · <code>Shift+Cmd/Ctrl+Z</code> redo</li>
+          <li><code>Cmd/Ctrl+S</code> simpan (di host ini → unduh .figcraft otomatis)</li>
+          <li><code>Cmd/Ctrl+F</code> cari teks · <code>Cmd/Ctrl+A</code> pilih semua · <code>Esc</code> batal pilih</li>
+          <li><code>Shift+1</code> zoom fit · <code>Shift+2</code> zoom selection · <code>Shift+0</code> 100%</li>
+          <li><code>N</code> frame berikutnya · <code>Shift+N</code> frame sebelumnya · <code>Alt+Cmd/Ctrl+Enter</code> present prototipe</li>
+        </ul>
+        <p><strong>Host Studio (luar kanvas):</strong></p>
+        <ul style="padding-left:20px;margin:8px 0 0">
+          <li><code>Ctrl+Shift+P</code> Command Palette (808 perintah FigCraft)</li>
+          <li><code>Ctrl+Shift+E</code> ekspor PNG cepat</li>
+          <li><code>Ctrl+Shift+K</code> pilih file untuk ditempel</li>
+          <li>Paste Hub: CSS, SVG, teks, Markdown, HTML design layers, file .figcraft/.png/.md/.css</li>
+          <li>Drag&amp;drop file langsung ke kanvas editor</li>
+          <li>Double-klik/klik <strong>Code</strong> → pilih bahasa → Generate untuk kode CSS/SwiftUI/Flutter/dll</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./assets/site.js"></script>
+  <script src="./assets/studio.js"></script>
   <script>
-    (function () {
-      var frame = document.getElementById("editor-frame");
-      var status = document.getElementById("status");
-      var dlBtn = document.getElementById("btn-download-saved");
-      var reloadBtn = document.getElementById("btn-reload");
-      var webglBtn = document.getElementById("btn-webgl");
-      var fileSel = document.getElementById("file-select");
-      var params = new URLSearchParams(window.location.search);
-      var initialFile = params.get("file");
-      // Normalize ?file= so paths like "projects/PAIISOL-Service-Hub-v51.figcraft" or bare filename match an option.
-      function normalizePath(v) {
-        return String(v || "").trim().replace(/^\.\//, "").replace(/^\/+/, "");
-      }
-      function matchOption(sel) {
-        for (var i = 0; i < sel.options.length; i++) {
-          var ov = normalizePath(sel.options[i].value);
-          if (ov === normalizePath(initialFile)) { sel.selectedIndex = i; return true; }
-        }
-        // Fallback: match by basename
-        var base = normalizePath(initialFile).split("/").pop();
-        for (var j = 0; j < sel.options.length; j++) {
-          if (sel.options[j].value.split("/").pop() === base) { sel.selectedIndex = j; return true; }
-        }
-        return false;
-      }
-      if (initialFile) {
-        var matched = matchOption(fileSel);
-        if (!matched) {
-          // Dynamically add unknown file option so arbitrary projects/*.figcraft also works.
-          var opt = document.createElement("option");
-          opt.value = normalizePath(initialFile).startsWith("projects/") ? normalizePath(initialFile) : ("projects/" + normalizePath(initialFile));
-          opt.textContent = opt.value.split("/").pop();
-          fileSel.appendChild(opt);
-          fileSel.value = opt.value;
-        }
-      }
-
-      var activeFile = fileSel.value;
-      var activeName = activeFile.split("/").pop();
-      var fileBytes = null;
-      var lastBlobUrl = null;
-
-      function setStatus(text) { status.textContent = text; }
-
-      function fetchFile(path) {
-        var name = path.split("/").pop();
-        setStatus("Mengunduh " + name + "…");
-        return fetch("./" + path, { cache: "no-store" })
-          .then(function (r) {
-            if (!r.ok) throw new Error("HTTP " + r.status);
-            return r.arrayBuffer();
-          })
-          .then(function (buf) {
-            fileBytes = buf;
-            activeName = name;
-            // Update download fallback link
-            if (dlBtn) {
-              dlBtn.href = "./" + path;
-              dlBtn.download = name;
-              dlBtn.textContent = "Unduh " + name;
-              dlBtn.hidden = false;
-            }
-            setStatus(name + " siap (" + (buf.byteLength / 1048576).toFixed(1) + " MB) — menunggu editor…");
-            return buf;
-          });
-      }
-
-      function postHostHello() {
-        if (!frame.contentWindow) return;
-        frame.contentWindow.postMessage({
-          type: "figcraft:host",
-          version: "1",
-          handoff: false,
-          export: true
-        }, window.location.origin);
-      }
-
-      function sendOpen() {
-        if (!fileBytes || !frame.contentWindow) return;
-        postHostHello();
-        var copy = new Uint8Array(fileBytes.slice(0));
-        frame.contentWindow.postMessage({
-          type: "figcraft:open",
-          name: activeName,
-          bytes: copy
-        }, window.location.origin);
-        setStatus(activeName + " dibuka di editor");
-      }
-
-      function triggerDownload(name, buffer) {
-        if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
-        var blob = new Blob([buffer], { type: "application/octet-stream" });
-        lastBlobUrl = URL.createObjectURL(blob);
-        var outName = name || activeName;
-        if (dlBtn) {
-          dlBtn.href = lastBlobUrl;
-          dlBtn.download = outName;
-          dlBtn.textContent = "Unduh " + outName;
-          dlBtn.hidden = false;
-        }
-        try {
-          var a = document.createElement("a");
-          a.href = lastBlobUrl;
-          a.download = outName;
-          a.style.display = "none";
-          document.body.appendChild(a);
-          a.click();
-          setTimeout(function () { a.remove(); }, 1000);
-        } catch (e) {}
-      }
-
-      window.addEventListener("message", function (ev) {
-        if (ev.origin !== window.location.origin) return;
-        if (ev.source !== frame.contentWindow) return;
-        var d = ev.data;
-        if (!d || typeof d.type !== "string") return;
-
-        if (d.type === "figcraft:ready") {
-          setStatus("Editor siap — membuka " + activeName + "…");
-          postHostHello();
-          if (fileBytes) sendOpen();
-          else fetchFile(activeFile).then(sendOpen).catch(function (e) { setStatus("Gagal memuat: " + e.message); });
-          return;
-        }
-        if (d.type === "figcraft:dirty") {
-          setStatus(d.dirty ? "Ada perubahan belum disimpan" : "Semua perubahan tersimpan");
-          return;
-        }
-        if (d.type === "figcraft:save") {
-          var raw = d.bytes;
-          var bytes = null;
-          if (raw instanceof ArrayBuffer) bytes = raw;
-          else if (raw && typeof raw.byteLength === "number") bytes = raw.buffer ? raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) : raw;
-          if (!bytes) return;
-          var outName = d.name || activeName;
-          triggerDownload(outName, bytes);
-          saveToIndexedDb(outName, bytes);
-          if (d.id) {
-            frame.contentWindow.postMessage({ type: "figcraft:saved", id: d.id }, window.location.origin);
-          }
-          setStatus(d.export ? "Ekspor siap: " + outName : "Tersimpan: " + outName);
-          return;
-        }
-        if (d.type === "figcraft:failed") {
-          setStatus("Editor error: " + (d.error || "tidak diketahui"));
-          return;
-        }
-      });
-
-      function saveToIndexedDb(name, buffer) {
-        try {
-          if (!window.indexedDB) return;
-          var req = indexedDB.open("myfigcraft-paiisol", 1);
-          req.onupgradeneeded = function () {
-            var db = req.result;
-            if (!db.objectStoreNames.contains("files")) db.createObjectStore("files");
-          };
-          req.onsuccess = function () {
-            try {
-              var db = req.result;
-              var tx = db.transaction("files", "readwrite");
-              tx.objectStore("files").put({ name: name, savedAt: Date.now(), bytes: buffer }, name);
-            } catch (e) {}
-          };
-        } catch (e) {}
-      }
-
-      fileSel.addEventListener("change", function () {
-        activeFile = fileSel.value;
-        activeName = activeFile.split("/").pop();
-        fileBytes = null;
-        var url = new URL(window.location.href);
-        url.searchParams.set("file", activeFile);
-        history.replaceState(null, "", url.toString());
-        // Reload iframe so host-bridge starts clean with empty session for the new document.
-        frame.src = frame.src.split("#")[0];
-        fetchFile(activeFile).catch(function (e) { setStatus("Gagal memuat: " + e.message); });
-      });
-
-      reloadBtn.addEventListener("click", function () {
-        postHostHello();
-        fetchFile(activeFile).then(sendOpen).catch(function (e) { setStatus("Gagal muat ulang: " + e.message); });
-      });
-
-      webglBtn.addEventListener("click", function () {
-        frame.src = "./editor/index.html?host=parent&save=managed&webgl";
-        fileBytes = null;
-        // figcraft:ready listener will open the file once the iframe restarts.
-      });
-
-      // Prefetch immediately while editor loads.
-      fetchFile(activeFile).catch(function (e) { setStatus("Gagal memuat: " + e.message); });
-    })();
+    // second Smart Paste button inside Paste Hub drawer (same handler)
+    (function(){ var b=document.getElementById('btn-smart-paste2'), m=document.getElementById('btn-smart-paste'); if(b&&m) b.addEventListener('click', function(){ m.click(); }); })();
   </script>
 </body>
 </html>

@@ -21,64 +21,113 @@
   <div class="runner-shell">
     <div class="runner-bar">
       <a class="brand" href="./index.html"><img src="./assets/logo.svg" alt="FigCraft"><span>PAIISOL Service Hub · Presenter</span></a>
+      <span class="runner-status" id="present-status">Memuat…</span>
       <div class="controls">
         <select id="flow-select" aria-label="Pilih flow"></select>
         <button class="btn btn-brand btn-sm" id="btn-play" type="button">Putar Flow</button>
-        <a class="btn btn-outline btn-sm" href="./run.html">Buka di Editor</a>
+        <button class="btn btn-outline btn-sm" id="btn-prev" type="button" title="Frame sebelumnya (← / Shift+X)">◀ Prev</button>
+        <button class="btn btn-outline btn-sm" id="btn-next" type="button" title="Frame berikutnya (→ / Space / N)">Next ▶</button>
+        <button class="btn btn-outline btn-sm" id="btn-restart" type="button" title="Restart prototipe (R atau Shift+X)">↺ Restart</button>
+        <button class="btn btn-outline btn-sm" id="btn-present-mode" type="button" title="Buka presenter full-window FigCraft (/editor/?present=...)">⛶ Full Presenter</button>
+        <a class="btn btn-outline btn-sm" href="./run.html">Editor</a>
         <a class="btn btn-ghost btn-sm" href="./frames.html">Galeri</a>
-        <a class="btn btn-ghost btn-sm" href="./files.html">Files</a><a class="btn btn-ghost btn-sm" href="./index.html">Beranda</a>
+        <a class="btn btn-ghost btn-sm" href="./index.html">Beranda</a>
       </div>
     </div>
     <div class="runner-frame">
-      <iframe id="present-frame" title="PAIISOL Service Hub r49 Prototype" allow="fullscreen"></iframe>
+      <iframe id="present-frame" title="PAIISOL Service Hub r49 Prototype" allow="fullscreen" src="about:blank"></iframe>
     </div>
   </div>
 
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
-      var customFile = params.get("file"); // optional: projects/xxx.figcraft
+      var customFile = params.get("file");
       var PRESENT_PATH = "../" + (customFile || "projects/PAIISOL-Service-Hub-r49.figcraft");
-      // If file param points into a subdir (projects/examples/...), we need to resolve relative to editor/.
-      // editor/index.html is at /editor/index.html, so "../projects/..." works. For examples: "../projects/examples/..." also works.
       var BASE = new URL("./editor/index.html", window.location.href).href;
       var frame = document.getElementById("present-frame");
       var sel = document.getElementById("flow-select");
       var playBtn = document.getElementById("btn-play");
+      var statusEl = document.getElementById("present-status");
       var initialStart = params.get("start") || "";
+      var currentStart = initialStart;
+
+      function setStatus(t) { if (statusEl) statusEl.textContent = t; }
 
       function load(startId) {
-        var hash = "present=" + PRESENT_PATH + (startId ? "&start=" + encodeURIComponent(startId) : "");
+        currentStart = startId || "";
+        var hash = "present=" + PRESENT_PATH + (currentStart ? "&start=" + encodeURIComponent(currentStart) : "");
         frame.src = BASE + "#" + hash;
+        setStatus(currentStart ? ("Memutar flow/frame " + currentStart) : "Memutar dari awal");
       }
 
       load(initialStart);
 
-      if (customFile) {
-        // Hide flow select when presenting non-r49 file (no flow metadata for it).
-        sel.style.display = "none";
-        playBtn.style.display = "none";
-        return;
+      // Presenter navigation channel: official embed_messages.rs supports prototype-next / prototype-back / prototype-restart postMessage from parent with same origin (embed page only).
+      // Here we're using #present (view_only), which ignores parent messages, so for Prev/Next/Restart we reload with neighbouring frames from r49-frames.json.
+      var framesMeta = null;
+      fetch("./r49-frames.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) { framesMeta = d; }).catch(function () {});
+
+      function stepFrame(delta) {
+        if (!framesMeta || !framesMeta.length) { setStatus("Metadata frame belum siap — tunggu sebentar"); return; }
+        var index = 0;
+        if (currentStart) {
+          for (var i = 0; i < framesMeta.length; i++) {
+            if (String(framesMeta[i].id) === String(currentStart)) { index = i; break; }
+          }
+        }
+        var target = Math.max(0, Math.min(framesMeta.length - 1, index + delta));
+        var f = framesMeta[target];
+        sel.value = String(f.id);
+        load(String(f.id));
+        setStatus("Frame " + (target + 1) + "/" + framesMeta.length + ": " + f.name);
       }
 
-      fetch("./flows.json", { cache: "no-store" })
-        .then(function (r) { return r.json(); })
-        .then(function (flows) {
-          var all = document.createElement("option");
-          all.value = "";
-          all.textContent = "— Mulai dari awal (flow pertama) —";
-          sel.appendChild(all);
-          (flows || []).forEach(function (f) {
-            var o = document.createElement("option");
-            o.value = f.start;
-            o.textContent = f.name + "  (" + f.frameName + ")";
-            sel.appendChild(o);
-          });
-          if (initialStart) sel.value = initialStart;
-          playBtn.addEventListener("click", function () { load(sel.value); });
-          sel.addEventListener("change", function () { load(sel.value); });
-        })
-        .catch(function () {});
+      function restart() {
+        load(currentStart || "");
+        setStatus("Restart dari " + (currentStart || "awal"));
+      }
+
+      document.getElementById("btn-prev").addEventListener("click", function () { stepFrame(-1); });
+      document.getElementById("btn-next").addEventListener("click", function () { stepFrame(1); });
+      document.getElementById("btn-restart").addEventListener("click", restart);
+      document.getElementById("btn-present-mode").addEventListener("click", function () {
+        var url = "./editor/index.html#present=" + encodeURIComponent(".." + PRESENT_PATH).replace(/%2F/g, "/") + (currentStart ? "&start=" + encodeURIComponent(currentStart) : "");
+        // Browser resolves relative present path against editor/index.html href; use ../projects/...
+        url = "./editor/index.html#present=" + PRESENT_PATH + (currentStart ? "&start=" + encodeURIComponent(currentStart) : "");
+        window.open(url, "_blank", "noopener");
+      });
+
+      if (!customFile) {
+        fetch("./flows.json", { cache: "no-store" })
+          .then(function (r) { return r.json(); })
+          .then(function (flows) {
+            var all = document.createElement("option");
+            all.value = "";
+            all.textContent = "— Mulai dari awal (flow pertama) —";
+            sel.appendChild(all);
+            (flows || []).forEach(function (f) {
+              var o = document.createElement("option");
+              o.value = f.start;
+              o.textContent = f.name + "  (" + f.frameName + ")";
+              sel.appendChild(o);
+            });
+            if (initialStart) sel.value = initialStart;
+            playBtn.addEventListener("click", function () { load(sel.value); });
+            sel.addEventListener("change", function () { load(sel.value); });
+          })
+          .catch(function () {});
+      } else {
+        sel.style.display = "none"; playBtn.style.display = "none";
+      }
+
+      // Keyboard shortcuts on host page (when focus is outside iframe): arrows, R, Space
+      document.addEventListener("keydown", function (ev) {
+        if (ev.target && /INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return;
+        if (ev.key === "ArrowRight" || ev.key === " " || ev.key === "n" || ev.key === "N") { ev.preventDefault(); stepFrame(1); }
+        else if (ev.key === "ArrowLeft") { ev.preventDefault(); stepFrame(-1); }
+        else if (ev.key === "r" || ev.key === "R") { ev.preventDefault(); restart(); }
+      });
     })();
   </script>
 </body>
