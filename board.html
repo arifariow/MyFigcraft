@@ -16,6 +16,7 @@
     .board-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--border); z-index: 5; }
     .board-top .brand { color: var(--foreground); font-size: 13px; gap: 8px; }
     .board-top .brand img { width: 22px; height: 22px; }
+    .board-top .brand .brand-dot { color: var(--brand); }
     .board-top .brand span { font-weight: 650; letter-spacing: -0.01em; }
     .board-top select { height: 30px; border-radius: 8px; border: 1px solid var(--border); background: var(--background); color: var(--foreground); padding: 0 8px; font: inherit; font-size: 12px; max-width: 250px; cursor: pointer; }
     .board-top .btn { height: 30px; font-size: 12px; padding: 0 9px; }
@@ -124,6 +125,14 @@
     .chip-toggle:hover { color: var(--foreground); border-color: var(--brand); }
     .chip-toggle.on { background: color-mix(in srgb, var(--brand) 14%, var(--background)); border-color: var(--brand); color: var(--brand-ink); }
 
+    /* Large-frame (Wireflow) navigator */
+    .large-nav { position: absolute; left: 12px; bottom: 12px; z-index: 15; display: none; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 12px; background: color-mix(in srgb, var(--card) 92%, transparent); border: 1px solid var(--border); box-shadow: 0 10px 30px -14px rgba(0,0,0,.35); backdrop-filter: blur(6px); font-size: 11.5px; }
+    .large-nav.on { display: flex; }
+    .large-nav .ln-label { font-weight: 600; color: var(--foreground); white-space: nowrap; }
+    .large-nav .ln-sub { color: var(--muted-foreground); font-family: var(--font-mono); font-size: 10.5px; white-space: nowrap; }
+    .large-nav button { height: 26px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--background); color: var(--foreground); cursor: pointer; font: inherit; font-size: 11.5px; }
+    .large-nav button:hover { border-color: var(--brand); color: var(--brand-ink); }
+
     /* Loading */
     .board-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; color: var(--muted-foreground); font-size: 13px; z-index: 40; background: color-mix(in srgb, var(--background) 85%, transparent); }
     .board-loading.hidden { display: none; }
@@ -159,7 +168,7 @@
   <div class="board-shell">
     <!-- Top bar -->
     <div class="board-top">
-      <a class="brand" href="./board.html"><img src="./assets/logo.svg" alt="PAIISOL"><span>PAIISOL r49 · Board</span></a>
+      <a class="brand" href="./board.html"><img src="./assets/logo.svg" alt="FigCraft"><span>FigCraft <span class="brand-dot">·</span> PAIISOL r49</span></a>
       <span class="board-crumb" id="board-status">Memuat…</span>
       <nav class="board-pages" id="page-tabs" aria-label="Halaman project"></nav>
       <span class="spacer"></span>
@@ -236,6 +245,15 @@
         </div>
       </div>
       <div class="board-loading hidden" id="loading"><div class="spinner"></div><div id="loading-text">Memuat frame…</div></div>
+      <div class="large-nav" id="large-nav" aria-label="Navigasi frame besar">
+        <span class="ln-label">Jelajah peta</span>
+        <span class="ln-sub" id="ln-sub">3800×3800</span>
+        <button type="button" data-quad="0,0">↖</button>
+        <button type="button" data-quad="1,0">↗</button>
+        <button type="button" data-quad="0,1">↙</button>
+        <button type="button" data-quad="1,1">↘</button>
+        <button type="button" id="ln-fit">Fit</button>
+      </div>
     </div>
 
     <!-- Shortcut hint bar -->

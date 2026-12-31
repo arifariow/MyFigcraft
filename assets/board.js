@@ -38,6 +38,8 @@
   var inspector = document.getElementById("inspector");
   var inspTitle = document.getElementById("insp-title");
   var inspBody = document.getElementById("insp-body");
+  var largeNav = document.getElementById("large-nav");
+  var lnSub = document.getElementById("ln-sub");
 
   var FRAMES = {};      // id -> meta
   var FRAME_LIST = [];
@@ -275,11 +277,44 @@
     if (opts.fit) fitToStage();
     if (opts.history && Array.isArray(opts.history)) history = opts.history;
     if (opts.view) { view = opts.view; applyView(); }
+    updateLargeNav(f);
     if (inspector && inspector.classList.contains("open")) renderInspector(currentId);
     if (overviewBack && overviewBack.classList.contains("open")) renderOverview();
     updateNavButtons();
     syncDeepLink();
     scheduleSaveState();
+  }
+
+  // Large frame (e.g. 3800x3800 Wireflow): quadrant navigator visible only on huge frames
+  function updateLargeNav(f) {
+    if (!largeNav) return;
+    var isLarge = f && (f.width > 2200 || f.height > 2200);
+    largeNav.classList.toggle("on", !!isLarge);
+    if (isLarge) {
+      if (lnSub) lnSub.textContent = f.width + "×" + f.height;
+      view.scale = Math.min(1, Math.max(view.scale, 0.28));
+    }
+  }
+  function jumpQuadrant(qx, qy) {
+    var f = findFrame(currentId);
+    if (!f) return;
+    var rect = stage.getBoundingClientRect();
+    var pad = 24;
+    var targetScale = Math.max(0.28, Math.min(1, Math.min((rect.width - pad * 2) / (f.width / 2), (rect.height - pad * 2) / (f.height / 2))));
+    view.scale = targetScale;
+    view.tx = (rect.width - f.width * targetScale) / 2 - (qx ? 1 : -1) * (f.width * targetScale) / 4 + (qx ? 0 : 0);
+    view.ty = (rect.height - f.height * targetScale) / 2 - (qy ? 1 : -1) * (f.height * targetScale) / 4;
+    applyView();
+  }
+  if (largeNav) {
+    largeNav.querySelectorAll("button[data-quad]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var p = btn.getAttribute("data-quad").split(",");
+        jumpQuadrant(parseInt(p[0], 10), parseInt(p[1], 10));
+      });
+    });
+    var lnFit = document.getElementById("ln-fit");
+    if (lnFit) lnFit.addEventListener("click", fitToStage);
   }
 
   function runHotspot(h) {
