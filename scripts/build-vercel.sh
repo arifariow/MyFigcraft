@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Build the MyFigcraft static site for Vercel (or any static host):
-# - downloads the latest official FigCraft web release into public/editor/
-# - copies all pages, assets, projects, and guides into public/
+# Copies pages/assets/projects/guides into public/.
+# The official FigCraft web build lives in ./editor (committed to the repo),
+# so the Vercel build needs no network call and never fails on GitHub API rate limits.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -10,46 +11,30 @@ OUT="$ROOT/public"
 rm -rf "$OUT"
 mkdir -p "$OUT/editor" "$OUT/projects" "$OUT/guides"
 
-FALLBACK_VERSION="v0.21.0"
-VERSION="$FALLBACK_VERSION"
+cd "$ROOT"
 
-echo "==> Fetching latest storytold/figcraft release tag..."
-API_JSON="$(curl -fsSL --max-time 30 https://api.github.com/repos/storytold/figcraft/releases/latest || true)"
-if [ -n "$API_JSON" ] && command -v node >/dev/null 2>&1; then
-  DETECTED="$(printf '%s' "$API_JSON" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);process.stdout.write(j.tag_name||"")}catch(e){}})')"
-  if [ -n "$DETECTED" ]; then VERSION="$DETECTED"; fi
-fi
-if [ "$VERSION" = "$FALLBACK_VERSION" ] && [ -n "$API_JSON" ] && ! printf '%s' "$API_JSON" | grep -q '"tag_name"'; then
-  echo "WARN: GitHub API unreachable/rate-limited; using fallback ${FALLBACK_VERSION}"
-fi
-
-NUM="${VERSION#v}"
-ZIP_URL="https://github.com/storytold/figcraft/releases/download/${VERSION}/figcraft-web-${NUM}.zip"
-echo "==> Downloading FigCraft web ${VERSION} from ${ZIP_URL}"
-TMP="$(mktemp -d)"
-curl -fsSL --max-time 180 "$ZIP_URL" -o "$TMP/figcraft-web.zip"
-
-# Extract zip portably (unzip, else python3 zipfile)
-if command -v unzip >/dev/null 2>&1; then
-  unzip -q "$TMP/figcraft-web.zip" -d "$TMP/unzip"
-elif command -v python3 >/dev/null 2>&1; then
-  python3 -m zipfile -e "$TMP/figcraft-web.zip" "$TMP/unzip"
+if [ -d editor ] && [ -f editor/index.html ]; then
+  echo "==> Copying committed FigCraft web build from ./editor"
+  cp -r editor/. "$OUT/editor/"
 else
-  echo "ERROR: neither unzip nor python3 available"
-  exit 1
+  echo "WARN: ./editor missing — fetching latest official FigCraft web release..."
+  TMP="$(mktemp -d)"
+  VERSION="v0.21.0"
+  API_JSON="$(curl -fsSL --max-time 30 https://api.github.com/repos/storytold/figcraft/releases/latest || true)"
+  if [ -n "$API_JSON" ] && command -v node >/dev/null 2>&1; then
+    DETECTED="$(printf '%s' "$API_JSON" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);process.stdout.write(j.tag_name||"")}catch(e){}})')"
+    if [ -n "$DETECTED" ]; then VERSION="$DETECTED"; fi
+  fi
+  NUM="${VERSION#v}"
+  curl -fsSL --max-time 180 "https://github.com/storytold/figcraft/releases/download/${VERSION}/figcraft-web-${NUM}.zip" -o "$TMP/fc.zip"
+  if command -v unzip >/dev/null 2>&1; then unzip -q "$TMP/fc.zip" -d "$TMP/unzip"; else python3 -m zipfile -e "$TMP/fc.zip" "$TMP/unzip"; fi
+  SRC_DIR="$(find "$TMP/unzip" -maxdepth 1 -type d -name 'figcraft-web-*' | head -n1)"
+  [ -n "$SRC_DIR" ] || { echo "ERROR: no figcraft-web-* inside zip"; exit 1; }
+  cp -r "$SRC_DIR"/. "$OUT/editor/"
+  rm -rf "$TMP"
 fi
-
-SRC_DIR="$(find "$TMP/unzip" -maxdepth 1 -type d -name 'figcraft-web-*' | head -n1)"
-if [ -z "$SRC_DIR" ]; then
-  echo "ERROR: extracted zip has no figcraft-web-* folder"
-  ls -la "$TMP/unzip" || true
-  exit 1
-fi
-cp -r "$SRC_DIR"/. "$OUT/editor/"
-rm -rf "$TMP"
 
 echo "==> Copying site files..."
-cd "$ROOT"
 for f in index.html run.html player.html viewer.html frames.html files.html templates.html guides.html \
          download.html about.html contact.html privacy-policy.html terms-of-service.html disclaimer.html \
          flows.json r49-frames.json files.json logo.svg README.md .nojekyll CNAME; do

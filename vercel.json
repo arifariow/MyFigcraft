@@ -1,9 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
   "buildCommand": "bash scripts/build-vercel.sh",
   "outputDirectory": "public",
-  "cleanUrls": false,
-  "trailingSlash": false,
   "headers": [
     {
       "source": "/editor/(.*)\\.wasm\\.bin",
@@ -21,9 +20,7 @@
     },
     {
       "source": "/editor/index.html",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-cache" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     },
     {
       "source": "/projects/(.*)\\.figcraft",
@@ -34,15 +31,11 @@
     },
     {
       "source": "/assets/(frames|shots|images)/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, immutable" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, immutable" }]
     },
     {
       "source": "/assets/(.*)\\.(js|css|svg|woff2)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, must-revalidate" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, must-revalidate" }]
     },
     {
       "source": "/flows.json",
