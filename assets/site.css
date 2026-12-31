@@ -199,6 +199,56 @@ code, pre, kbd { font-family: var(--font-mono); }
 .editor-card.loaded .editor-skeleton { opacity: 0; visibility: hidden; }
 
 /* Typography helpers */
+/* Read-only PAIISOL project viewer (home) */
+.hv-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.hv-pages { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: 10px; background: var(--background); }
+.hv-tab { height: 27px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--muted-foreground); font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.hv-tab:hover { color: var(--foreground); background: var(--muted); }
+.hv-tab.on { background: var(--brand); color: var(--brand-foreground); }
+.hv-tab span { font-family: var(--font-mono); font-size: 10px; opacity: .8; }
+.hv-bar select { height: 30px; border-radius: 8px; border: 1px solid var(--border); background: var(--background); color: var(--foreground); padding: 0 8px; font: inherit; font-size: 12px; max-width: 230px; cursor: pointer; }
+.hv-bar .btn { height: 30px; font-size: 12px; padding: 0 9px; }
+.hv-bar .btn-outline { background: var(--card); border-color: var(--border); color: var(--foreground); }
+.hv-bar .btn-outline:hover { background: var(--muted); }
+.hv-bar .spacer { flex: 1; min-width: 4px; }
+.hv-status { font-family: var(--font-mono); font-size: 11px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 360px; }
+.hv-shell { display: flex; gap: 10px; align-items: stretch; position: relative; }
+.hv-stage { position: relative; flex: 1; min-width: 0; height: clamp(360px, 60vh, 620px); overflow: hidden; border-radius: 12px; border: 1px solid var(--border); background: var(--stage); background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px); background-size: 22px 22px; cursor: grab; }
+.hv-stage.panning { cursor: grabbing; }
+.hv-stage.pen-on { cursor: crosshair; }
+.hv-stage.hv-loading::after { content: "Memuat project r49…"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted-foreground); font-size: 13px; }
+.hv-viewport { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.hv-frame { position: relative; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 18px 50px -20px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.06); }
+.hv-frame > img { display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+.hv-canvas { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; }
+.hv-hotspots { position: absolute; inset: 0; z-index: 2; }
+.hv-hot { position: absolute; cursor: pointer; border-radius: 4px; transition: background .1s, box-shadow .1s; }
+.hv-hot:hover { background: rgba(13,153,255,.12); box-shadow: 0 0 0 2px rgba(13,153,255,.85); }
+.hv-show-hs .hv-hot { background: rgba(13,153,255,.08); outline: 1px dashed rgba(13,153,255,.6); }
+.hv-flash { position: absolute; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand) 30%, transparent); z-index: 4; pointer-events: none; animation: hvflash .5s ease-out forwards; }
+@keyframes hvflash { to { opacity: 0; transform: scale(2.2); } }
+.tool-active { background: var(--brand) !important; border-color: var(--brand) !important; color: #fff !important; }
+.hv-insp { width: 270px; flex: none; border: 1px solid var(--border); border-radius: 12px; background: var(--card); display: none; flex-direction: column; overflow: hidden; }
+.hv-insp.open { display: flex; }
+.hv-insp-head { display: flex; align-items: center; padding: 9px 11px; border-bottom: 1px solid var(--border); font-size: 12.5px; font-weight: 600; }
+.hv-insp-body { flex: 1; overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
+.hv-meta { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; color: var(--muted-foreground); }
+.hv-meta strong { color: var(--foreground); font-family: var(--font-mono); font-size: 11px; font-weight: 500; }
+.hv-insp-list { display: flex; flex-direction: column; gap: 4px; }
+.hv-insp-item { display: flex; justify-content: space-between; gap: 8px; padding: 5px 7px; border: 1px solid var(--border); border-radius: 7px; background: var(--background); color: var(--foreground); cursor: pointer; font: inherit; font-size: 11.5px; text-align: left; }
+.hv-insp-item:hover { border-color: var(--brand); }
+.hv-insp-item small { color: var(--muted-foreground); font-family: var(--font-mono); font-size: 10px; white-space: nowrap; }
+.hv-empty { color: var(--muted-foreground); font-size: 11.5px; line-height: 1.5; }
+@media (max-width: 820px) { .hv-insp { position: absolute; right: 10px; top: 10px; bottom: 10px; z-index: 10; box-shadow: -12px 0 30px -16px rgba(0,0,0,.35); } .hv-status { display: none; } }
+@media (max-width: 640px) { .hv-stage { height: 340px; } }
+
+/* Read-only preview banner for editor card */
+.preview-note { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; color: var(--brand-ink); background: color-mix(in srgb, var(--brand) 12%, transparent); border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent); }
+.editor-card.preview-only { height: 300px; }
+.editor-card.preview-only iframe { pointer-events: none; filter: saturate(.92) contrast(.98); }
+.editor-card.preview-only::after { content: "Mode Pratinjau Read-Only — edit dinonaktifkan"; position: absolute; left: 10px; bottom: 10px; z-index: 4; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; color: #fff; background: rgba(15,23,42,.72); backdrop-filter: blur(6px); pointer-events: none; }
+
+/* Typography helpers */
 .eyebrow { letter-spacing: -0.005em; color: var(--brand-ink); font-size: 13px; font-weight: 600; }
 .label-mono { font-family: var(--font-mono); font-size: 11px; color: var(--muted-foreground); }
 .section { max-width: 1680px; margin: 96px auto 0; padding-inline: 16px; }
