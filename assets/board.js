@@ -40,6 +40,15 @@
   var inspBody = document.getElementById("insp-body");
   var largeNav = document.getElementById("large-nav");
   var lnSub = document.getElementById("ln-sub");
+  var sideEl = document.getElementById("board-side");
+  var sidePagesEl = document.getElementById("side-pages");
+  var sideLayersEl = document.getElementById("side-layers");
+  var sidePagesCount = document.getElementById("side-pages-count");
+  var sideLayersCount = document.getElementById("side-layers-count");
+  var btnSide = document.getElementById("btn-side");
+  var LAYERS = {};            // frameId -> {n, k:[tree]}
+  var selectedLayerId = null;
+  var collapsedLayers = {};   // layerId -> true
 
   var FRAMES = {};      // id -> meta
   var FRAME_LIST = [];
@@ -167,6 +176,7 @@
     activePage = page || "all";
     if (pageSel) pageSel.value = activePage;
     refreshPageTabs();
+    renderSidePages();
     var list = pageList();
     if (!list.length) return;
     var inPage = list.some(function (f) { return String(f.id) === String(currentId); });
@@ -176,17 +186,118 @@
     scheduleSaveState();
   }
 
+  // ---------- Left sidebar: Pages + Layers ----------
+  function renderSidePages() {
+    if (!sidePagesEl) return;
+    var counts = {};
+    FRAME_LIST.forEach(function (f) { var p = f.page || "Lainnya"; counts[p] = (counts[p] || 0) + 1; });
+    var pages = Object.keys(counts).sort();
+    if (sidePagesCount) sidePagesCount.textContent = pages.length + " halaman";
+    var html = '<button type="button" class="side-page' + (activePage === "all" ? " on" : "") + '" data-page="all">Semua <span>' + FRAME_LIST.length + '</span></button>';
+    pages.forEach(function (p) {
+      html += '<button type="button" class="side-page' + (activePage === p ? " on" : "") + '" data-page="' + esc(p) + '">' + esc(p) + ' <span>' + counts[p] + '</span></button>';
+    });
+    sidePagesEl.innerHTML = html;
+    sidePagesEl.querySelectorAll(".side-page").forEach(function (btn) {
+      btn.addEventListener("click", function () { setPageFilter(btn.getAttribute("data-page") || "all"); });
+    });
+  }
+
+  function countLayers(nodes) {
+    var n = 0;
+    (nodes || []).forEach(function (x) { n++; if (x.k) n += countLayers(x.k); });
+    return n;
+  }
+
+  function renderSideLayers() {
+    if (!sideLayersEl) return;
+    var data = LAYERS[String(currentId)];
+    var roots = (data && data.k) || [];
+    if (sideLayersCount) sideLayersCount.textContent = roots.length ? countLayers(roots) + " layer" : "0 layer";
+    if (!roots.length) {
+      sideLayersEl.innerHTML = '<div class="side-empty">Frame ini belum punya data layer.</div>';
+      return;
+    }
+    var html = '';
+    function row(node, depth) {
+      var id = String(node.id);
+      var hasKids = node.k && node.k.length;
+      var isCol = !!(collapsedLayers[id]);
+      var pickable = node.w > 0 && node.h > 0;
+      html += '<div class="side-layer' + (pickable ? ' pickable' : '') + (selectedLayerId === id ? ' sel' : '') + '" data-layer-id="' + esc(id) + '" data-pickable="' + (pickable ? '1' : '0') + '" style="padding-left:' + (depth * 13 + 4) + 'px" title="' + esc(node.n) + ' · ' + (node.t || '') + ' ' + (node.w || 0) + '×' + (node.h || 0) + '">' +
+        '<span class="tw" data-tw="' + esc(id) + '">' + (hasKids ? (isCol ? '▸' : '▾') : '') + '</span>' +
+        '<span class="ty">' + esc(node.t || '·') + '</span>' +
+        (node.c ? '<span class="sw" style="background:' + esc(node.c) + '"></span>' : '') +
+        '<span class="nm">' + esc(node.n || 'Layer') + '</span>' +
+        '<span class="sz">' + Math.round(node.w || 0) + '×' + Math.round(node.h || 0) + '</span>' +
+        '</div>';
+      if (hasKids && !isCol) node.k.forEach(function (c) { row(c, depth + 1); });
+    }
+    roots.forEach(function (r) { row(r, 0); });
+    sideLayersEl.innerHTML = html;
+    sideLayersEl.querySelectorAll(".tw").forEach(function (tw) {
+      tw.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var id = tw.getAttribute("data-tw");
+        if (!id) return;
+        collapsedLayers[id] = !collapsedLayers[id];
+        renderSideLayers();
+      });
+    });
+    sideLayersEl.querySelectorAll(".side-layer").forEach(function (el) {
+      el.addEventListener("click", function () {
+        if (el.getAttribute("data-pickable") !== "1") return;
+        selectLayer(el.getAttribute("data-layer-id"));
+      });
+    });
+  }
+
+  function findLayer(nodes, id) {
+    for (var i = 0; i < (nodes || []).length; i++) {
+      if (String(nodes[i].id) === String(id)) return nodes[i];
+      if (nodes[i].k) { var r = findLayer(nodes[i].k, id); if (r) return r; }
+    }
+    return null;
+  }
+  function selectLayer(id) {
+    selectedLayerId = String(id);
+    renderSideLayers();
+    drawLayerSelection();
+    var data = LAYERS[String(currentId)];
+    var node = findLayer((data && data.k) || [], id);
+    if (node) toast((node.n || 'Layer') + " · " + (node.t || '') + " " + node.w + "×" + node.h);
+  }
+  function drawLayerSelection() {
+    frameBox.querySelectorAll(".layer-sel-box").forEach(function (el) { el.remove(); });
+    if (!selectedLayerId) return;
+    var data = LAYERS[String(currentId)];
+    var node = findLayer((data && data.k) || [], selectedLayerId);
+    if (!node || !node.w || !node.h) return;
+    var px = node.px !== undefined ? node.px : Math.max(0, (findFrame(currentId).width - node.w) / 2);
+    var py = node.py !== undefined ? node.py : Math.max(0, (findFrame(currentId).height - node.h) / 2);
+    var box = document.createElement("div");
+    box.className = "layer-sel-box";
+    box.style.left = px + "px";
+    box.style.top = py + "px";
+    box.style.width = node.w + "px";
+    box.style.height = node.h + "px";
+    box.setAttribute("data-l", node.n || "Layer");
+    frameBox.appendChild(box);
+  }
+
   // ---------- Data loading ----------
   function loadAll() {
     // Load PAIISOL-Service-Hub-r49 data directly (works whether served at / or /board.html)
     return Promise.all([
       fetch("./r49-frames.json", { cache: "no-store" }).then(function (r) { return r.json(); }),
       fetch("./assets/r49-hotspots.json", { cache: "no-store" }).then(function (r) { return r.json(); }).catch(function () { return {}; }),
-      fetch("./flows.json", { cache: "no-store" }).then(function (r) { return r.json(); }).catch(function () { return []; })
+      fetch("./flows.json", { cache: "no-store" }).then(function (r) { return r.json(); }).catch(function () { return []; }),
+      fetch("./assets/r49-layers.json", { cache: "no-store" }).then(function (r) { return r.json(); }).catch(function () { return {}; })
     ]).then(function (res) {
       var frames = res[0] || [];
       HOTSPOTS = res[1] || {};
       FLOWS = res[2] || [];
+      LAYERS = res[3] || {};
       FRAMES = {};
       FRAME_LIST = [];
       for (var i = 0; i < frames.length; i++) {
@@ -278,6 +389,9 @@
     if (opts.history && Array.isArray(opts.history)) history = opts.history;
     if (opts.view) { view = opts.view; applyView(); }
     updateLargeNav(f);
+    selectedLayerId = null;
+    renderSidePages();
+    renderSideLayers();
     if (inspector && inspector.classList.contains("open")) renderInspector(currentId);
     if (overviewBack && overviewBack.classList.contains("open")) renderOverview();
     updateNavButtons();
@@ -587,6 +701,13 @@
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function () {});
   });
+  if (btnSide && sideEl) {
+    btnSide.addEventListener("click", function () {
+      var collapsed = sideEl.classList.toggle("collapsed");
+      btnSide.classList.toggle("on", !collapsed);
+      setTimeout(function () { if (currentId) fitToStage(); }, 30);
+    });
+  }
   btnHints.addEventListener("click", function () {
     var on = stage.classList.toggle("show-hotspots");
     btnHints.classList.toggle("active", on);
@@ -694,6 +815,8 @@
     if (inspTitle) inspTitle.textContent = "Inspeksi · " + f.name;
     var hs = HOTSPOTS[String(id)] || [];
     var flows = FLOWS.filter(function (fl) { return String(fl.start) === String(id); });
+    var layerData = LAYERS[String(id)];
+    var layerCount = layerData && layerData.k ? countLayers(layerData.k) : 0;
 
     // pages list for quick jump
     var pages = {};
@@ -708,6 +831,7 @@
       '<span>ID frame</span><strong>' + esc(f.id) + '</strong>' +
       '<span>Hotspot</span><strong>' + hs.length + '</strong>' +
       '<span>Flow</span><strong>' + flows.length + '</strong>' +
+      '<span>Layer</span><strong>' + layerCount + '</strong>' +
       '</div>';
 
     html += '<div class="insp-section"><h4>Halaman project</h4><div class="insp-list">';
