@@ -30,6 +30,8 @@
   var overviewBack = document.getElementById("overview-back");
   var helpBack = document.getElementById("help-back");
   var overviewGrid = document.getElementById("overview-grid");
+  var overviewPages = document.getElementById("overview-pages");
+  var pageTabsEl = document.getElementById("page-tabs");
   var overviewTitle = document.getElementById("overview-title");
   var overviewCount = document.getElementById("overview-count");
 
@@ -128,23 +130,48 @@
     var counts = {};
     FRAME_LIST.forEach(function (f) { var p = f.page || "Lainnya"; counts[p] = (counts[p] || 0) + 1; });
     var html = '<option value="all">Semua halaman (' + FRAME_LIST.length + ')</option>';
-    Object.keys(counts).sort().forEach(function (p) {
+    var pages = Object.keys(counts).sort();
+    pages.forEach(function (p) {
       html += '<option value="' + esc(p) + '">' + esc(p) + ' (' + counts[p] + ')</option>';
     });
     pageSel.innerHTML = html;
     pageSel.value = activePage;
     if (pageSel.value !== activePage) { activePage = "all"; pageSel.value = "all"; }
     pageSel.addEventListener("change", function () {
-      activePage = pageSel.value || "all";
-      var list = pageList();
-      if (!list.length) return;
-      var inPage = list.some(function (f) { return String(f.id) === String(currentId); });
-      if (!inPage) navigateTo(String(list[0].id), true);
-      updateNavButtons();
-      if (overviewBack && overviewBack.classList.contains("open")) renderOverview();
-      toast(activePage === "all" ? "Menampilkan semua " + list.length + " frame" : activePage + " · " + list.length + " frame");
-      scheduleSaveState();
+      setPageFilter(pageSel.value || "all");
     });
+    buildPageTabs(pages, counts);
+  }
+  function buildPageTabs(pages, counts) {
+    if (!pageTabsEl) return;
+    var allCount = FRAME_LIST.length;
+    pageTabsEl.innerHTML =
+      '<button type="button" class="page-tab' + (activePage === "all" ? " on" : "") + '" data-page="all">Semua <span class="cnt">' + allCount + '</span></button>' +
+      '<span class="page-sep"></span>' +
+      pages.map(function (p) {
+        return '<button type="button" class="page-tab' + (activePage === p ? " on" : "") + '" data-page="' + esc(p) + '" title="' + esc(p) + ' · ' + counts[p] + ' frame">' + esc(p) + ' <span class="cnt">' + counts[p] + '</span></button>';
+      }).join("");
+    pageTabsEl.querySelectorAll(".page-tab").forEach(function (btn) {
+      btn.addEventListener("click", function () { setPageFilter(btn.getAttribute("data-page") || "all"); });
+    });
+  }
+  function refreshPageTabs() {
+    if (!pageTabsEl) return;
+    pageTabsEl.querySelectorAll(".page-tab").forEach(function (btn) {
+      btn.classList.toggle("on", (btn.getAttribute("data-page") || "all") === activePage);
+    });
+  }
+  function setPageFilter(page) {
+    activePage = page || "all";
+    if (pageSel) pageSel.value = activePage;
+    refreshPageTabs();
+    var list = pageList();
+    if (!list.length) return;
+    var inPage = list.some(function (f) { return String(f.id) === String(currentId); });
+    if (!inPage) navigateTo(String(list[0].id), true);
+    if (overviewBack && overviewBack.classList.contains("open")) renderOverview();
+    toast(activePage === "all" ? "Menampilkan semua " + list.length + " frame" : activePage + " · " + list.length + " frame");
+    scheduleSaveState();
   }
 
   // ---------- Data loading ----------
@@ -571,6 +598,21 @@
     var list = activePage === "all" ? FRAME_LIST : pageList();
     if (overviewTitle) overviewTitle.textContent = activePage === "all" ? "Overview · Semua halaman" : "Overview · " + activePage;
     if (overviewCount) overviewCount.textContent = list.length + " frame · klik untuk membuka";
+    var counts = {};
+    FRAME_LIST.forEach(function (f) { var p = f.page || "Lainnya"; counts[p] = (counts[p] || 0) + 1; });
+    if (overviewPages) {
+      var pages = Object.keys(counts).sort();
+      overviewPages.innerHTML =
+        '<button type="button" class="page-tab' + (activePage === "all" ? " on" : "") + '" data-page="all">Semua <span class="cnt">' + FRAME_LIST.length + '</span></button>' +
+        pages.map(function (p) {
+          return '<button type="button" class="page-tab' + (activePage === p ? " on" : "") + '" data-page="' + esc(p) + '">' + esc(p) + ' <span class="cnt">' + counts[p] + '</span></button>';
+        }).join("");
+      overviewPages.querySelectorAll(".page-tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setPageFilter(btn.getAttribute("data-page") || "all");
+        });
+      });
+    }
     overviewGrid.innerHTML = list.map(function (f) {
       return '<button type="button" class="ov-card' + (String(f.id) === String(currentId) ? ' current' : '') + '" data-id="' + esc(f.id) + '">' +
         '<img loading="lazy" decoding="async" src="' + esc(frameSrc(f, false)) + '" alt="' + esc(f.name) + '">' +
@@ -618,6 +660,11 @@
     var hs = HOTSPOTS[String(id)] || [];
     var flows = FLOWS.filter(function (fl) { return String(fl.start) === String(id); });
 
+    // pages list for quick jump
+    var pages = {};
+    FRAME_LIST.forEach(function (x) { var p = x.page || "Lainnya"; if (!pages[p]) pages[p] = x; });
+    var pageKeys = Object.keys(pages).sort();
+
     var html = '';
     html += '<img class="insp-thumb" src="' + esc(frameSrc(f, true)) + '" alt="' + esc(f.name) + '" onerror="this.onerror=null;this.src=\'' + esc(frameSrc(f, false)) + '\'">';
     html += '<div class="insp-meta">' +
@@ -627,6 +674,15 @@
       '<span>Hotspot</span><strong>' + hs.length + '</strong>' +
       '<span>Flow</span><strong>' + flows.length + '</strong>' +
       '</div>';
+
+    html += '<div class="insp-section"><h4>Halaman project</h4><div class="insp-list">';
+    html += '<button type="button" class="insp-item"' + (activePage === "all" ? ' style="border-color:var(--brand);background:color-mix(in srgb, var(--brand) 10%, var(--background))"' : '') + ' data-goto-page="all"><span>Semua halaman</span><small>' + FRAME_LIST.length + ' frame</small></button>';
+    pageKeys.forEach(function (p) {
+      var cnt = FRAME_LIST.filter(function (x) { return (x.page || "Lainnya") === p; }).length;
+      var isOn = activePage === p;
+      html += '<button type="button" class="insp-item' + (isOn ? '" style="border-color:var(--brand);background:color-mix(in srgb, var(--brand) 10%, var(--background))"' : '') + '" data-goto-page="' + esc(p) + '"><span>' + esc(p) + '</span><small>' + cnt + ' frame</small></button>';
+    });
+    html += '</div></div>';
 
     html += '<div class="insp-section"><h4>Utilitas</h4><div class="insp-list">' +
       '<button type="button" class="insp-item" data-act="zoom-frame">Buka sebagai frame utama <small>frame</small></button>' +
@@ -676,6 +732,11 @@
             navigator.clipboard.writeText(link).then(function () { toast("Tautan disalin: ?frame=" + currentId + (overlayStack.length ? "&overlay=" + overlayStack[overlayStack.length - 1].id : "")); }, function () { toast(link); });
           } else toast(link);
         }
+      });
+    });
+    inspBody.querySelectorAll("[data-goto-page]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setPageFilter(btn.getAttribute("data-goto-page") || "all");
       });
     });
     inspBody.querySelectorAll("[data-flow]").forEach(function (btn) {
