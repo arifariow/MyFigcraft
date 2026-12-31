@@ -1,0 +1,12 @@
+{
+  "name": "MyFigcraft Studio",
+  "short_name": "MyFigcraft",
+  "description": "FigCraft Online + PAIISOL Service Hub Studio — editor desain open-source di browser",
+  "start_url": "./run.html",
+  "display": "standalone",
+  "background_color": "#1e1e1e",
+  "theme_color": "#0d99ff",
+  "icons": [
+    { "src": "./assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

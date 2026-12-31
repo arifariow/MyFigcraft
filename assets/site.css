@@ -386,3 +386,36 @@ details.faq p { color: var(--muted-foreground); font-size: 14.5px; line-height: 
   .badge-unofficial { display: none; }
   .section { margin-top: 64px; }
 }
+
+/* Mobile nav drawer */
+.menu-btn { display: none; }
+@media (max-width: 768px) {
+  .menu-btn { display: inline-flex; }
+}
+.mobile-sheet {
+  position: fixed; inset: 0; z-index: 90; display: none;
+}
+.mobile-sheet.open { display: block; }
+.mobile-sheet .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.45); }
+.mobile-sheet .panel {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(300px, 86vw);
+  background: var(--card); border-left: 1px solid var(--border); padding: 18px 16px;
+  display: flex; flex-direction: column; gap: 6px; box-shadow: -20px 0 50px -20px rgba(0,0,0,.5);
+}
+.mobile-sheet .panel a {
+  padding: 10px 12px; border-radius: 8px; font-size: 15px; color: var(--foreground);
+}
+.mobile-sheet .panel a.active, .mobile-sheet .panel a:hover { background: var(--muted); }
+.mobile-sheet .panel .close { align-self: flex-end; margin-bottom: 8px; }
+
+/* Theme menu option */
+.theme-menu { position: relative; }
+.theme-pop {
+  position: absolute; right: 0; top: calc(100% + 6px); background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 4px; min-width: 140px; box-shadow: 0 16px 40px -18px rgba(0,0,0,.4);
+  display: none; flex-direction: column; z-index: 60;
+}
+.theme-pop.open { display: flex; }
+.theme-pop button { text-align: left; padding: 7px 10px; border-radius: 7px; border: 0; background: transparent; color: var(--foreground); font-size: 13px; cursor: pointer; }
+.theme-pop button:hover { background: var(--muted); }
+.theme-pop button.active { color: var(--brand-ink); font-weight: 600; }

@@ -4,34 +4,81 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PAIISOL Viewer — Live r49</title>
+<link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; overflow: hidden; font-family: system-ui, sans-serif; }
+  html, body { height: 100%; overflow: hidden; font-family: system-ui, sans-serif; background: #1e1e1e; }
   #bar {
-    position: fixed; top: 0; left: 0; right: 0; height: 38px;
+    position: fixed; top: 0; left: 0; right: 0; height: 42px;
     background: #1a1a2e; color: #eee; display: flex; align-items: center;
-    justify-content: space-between; padding: 0 12px; font-size: 12px; z-index: 10;
+    justify-content: space-between; padding: 0 12px; font-size: 12px; z-index: 10; gap: 8px; flex-wrap: nowrap;
   }
-  #bar .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-    background: #4ade80; margin-right: 6px; animation: pulse 2s infinite; }
+  #bar .left { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #bar .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #4ade80; animation: pulse 2s infinite; flex-shrink: 0; }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
-  #bar a {
-    background: #0D99FF; color: #fff; border: none; border-radius: 6px; text-decoration: none;
-    padding: 4px 12px; font-size: 11px; cursor: pointer; margin-left: 8px;
+  #bar .right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  #bar a, #bar button {
+    background: #33334d; color: #fff; border: none; border-radius: 6px; text-decoration: none;
+    padding: 5px 10px; font-size: 11px; cursor: pointer; white-space: nowrap; font-family: inherit;
   }
-  #bar a:hover { background: #0a7fd6; }
-  #frame { width: 100%; height: calc(100% - 38px); margin-top: 38px; border: none; background: #1e1e1e; }
+  #bar a.primary, #bar button.primary { background: #0D99FF; }
+  #bar a:hover, #bar button:hover { filter: brightness(1.15); }
+  #status { font-size: 11px; color: #9fb1c8; font-family: ui-monospace, monospace; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #frame { width: 100%; height: calc(100% - 42px); margin-top: 42px; border: none; background: #1e1e1e; }
+  @media (max-width: 720px) { #status { display: none; } #bar { font-size: 11px; } }
 </style>
 </head>
 <body>
 <div id="bar">
-  <span><span class="dot"></span>PAIISOL Service Hub r49 — Live Viewer</span>
-  <span>
-    <a href="./player.html">Mode Presentasi</a>
-    <a href="./run.html">Mode Editor</a>
-    <a href="./files.html">Files</a><a href="./index.html">Beranda</a>
+  <span class="left"><span class="dot"></span>PAIISOL Service Hub r49 — Live Viewer</span>
+  <span id="status"></span>
+  <span class="right">
+    <button id="btn-prev" type="button" title="Frame sebelumnya">◀</button>
+    <button id="btn-next" type="button" title="Frame berikutnya">▶</button>
+    <button id="btn-restart" type="button" title="Restart">↺</button>
+    <a class="primary" href="./player.html">Presenter</a>
+    <a href="./run.html">Studio</a>
+    <a href="./frames.html">Galeri</a>
   </span>
 </div>
-<iframe id="frame" src="./editor/index.html#present=../projects/PAIISOL-Service-Hub-r49.figcraft" title="PAIISOL Service Hub r49"></iframe>
+<iframe id="frame" src="about:blank" title="PAIISOL Service Hub r49"></iframe>
+<script>
+(function () {
+  var frame = document.getElementById("frame");
+  var statusEl = document.getElementById("status");
+  var params = new URLSearchParams(location.search);
+  var customFile = params.get("file");
+  var presentPath = "../" + (customFile || "projects/PAIISOL-Service-Hub-r49.figcraft");
+  var base = new URL("./editor/index.html", location.href).href;
+  var currentStart = params.get("start") || "";
+  var framesMeta = null;
+  function setStatus(t) { statusEl.textContent = t; }
+  function load(startId) {
+    currentStart = startId || "";
+    frame.src = base + "#present=" + presentPath + (currentStart ? "&start=" + encodeURIComponent(currentStart) : "");
+    setStatus(currentStart ? ("Frame " + currentStart) : "Awal");
+  }
+  load(currentStart);
+  fetch("./r49-frames.json", { cache: "no-store" }).then(r => r.json()).then(d => { framesMeta = d; }).catch(() => {});
+  function step(delta) {
+    if (!framesMeta || !framesMeta.length) return;
+    var idx = 0;
+    for (var i = 0; i < framesMeta.length; i++) { if (String(framesMeta[i].id) === String(currentStart)) { idx = i; break; } }
+    var t = Math.max(0, Math.min(framesMeta.length - 1, idx + delta));
+    var f = framesMeta[t];
+    load(String(f.id));
+    setStatus((t + 1) + "/" + framesMeta.length + " · " + f.name);
+  }
+  document.getElementById("btn-prev").onclick = () => step(-1);
+  document.getElementById("btn-next").onclick = () => step(1);
+  document.getElementById("btn-restart").onclick = () => load(currentStart);
+  document.addEventListener("keydown", ev => {
+    if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+    if (ev.key === "ArrowRight" || ev.key === " " || ev.key === "n" || ev.key === "N") { ev.preventDefault(); step(1); }
+    else if (ev.key === "ArrowLeft") { ev.preventDefault(); step(-1); }
+    else if (ev.key === "r" || ev.key === "R") { ev.preventDefault(); load(currentStart); }
+  });
+})();
+</script>
 </body>
 </html>

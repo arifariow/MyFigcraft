@@ -27,6 +27,59 @@
         applyTheme(next);
       });
     });
+    // Cycle light → dark → system via dedicated data-theme-cycle buttons
+    document.querySelectorAll("[data-theme-cycle]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var cur = localStorage.getItem(THEME_KEY) || "light";
+        var next = cur === "light" ? "dark" : cur === "dark" ? "system" : "light";
+        localStorage.setItem(THEME_KEY, next);
+        applyTheme(next);
+        if (btn.dataset.label) btn.dataset.label = next;
+      });
+    });
+  }
+
+  // Mobile hamburger sheet injected on every page
+  function initMobileNav() {
+    var header = document.querySelector(".site-header .inner");
+    if (!header) return;
+    if (!header.querySelector(".menu-btn")) {
+      var nav = header.querySelector(".nav-main");
+      var links = nav ? Array.from(nav.querySelectorAll("a")).map(function (a) {
+        return { href: a.getAttribute("href"), text: a.textContent.trim(), active: a.classList.contains("active") };
+      }) : [];
+      if (!links.length) {
+        links = [
+          { href: "./files.html", text: "Files" },
+          { href: "./templates.html", text: "Templates" },
+          { href: "./guides.html", text: "Guides" },
+          { href: "./download.html", text: "Download" },
+          { href: "./about.html", text: "About" }
+        ];
+      }
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "icon-btn menu-btn";
+      btn.setAttribute("aria-label", "Menu");
+      btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+      header.appendChild(btn);
+
+      var sheet = document.createElement("div");
+      sheet.className = "mobile-sheet";
+      var linksHtml = links.map(function (l) {
+        return '<a href="' + l.href + '"' + (l.active ? ' class="active"' : '') + '>' + l.text + '</a>';
+      }).join("");
+      sheet.innerHTML = '<div class="backdrop"></div><div class="panel" role="dialog" aria-modal="true" aria-label="Menu">' +
+        '<button type="button" class="icon-btn close" aria-label="Tutup">✕</button>' +
+        linksHtml +
+        '<a href="./run.html" style="margin-top:8px;background:var(--brand);color:#fff;font-weight:600">Open editor</a>' +
+      '</div>';
+      document.body.appendChild(sheet);
+      function closeSheet() { sheet.classList.remove("open"); }
+      btn.addEventListener("click", function () { sheet.classList.add("open"); });
+      sheet.querySelector(".backdrop").addEventListener("click", closeSheet);
+      sheet.querySelector(".close").addEventListener("click", closeSheet);
+    }
   }
 
   // Embedded official FigCraft web build inside a same-origin iframe.
@@ -130,6 +183,14 @@
 
   window.initTheme = initTheme;
   initTheme();
+  initMobileNav();
   document.querySelectorAll(".editor-card").forEach(initEditorEmbed);
   initFullscreen();
+
+  // Register service worker for offline/PWA (only over http/https)
+  if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
 })();

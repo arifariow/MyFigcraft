@@ -1,0 +1,230 @@
+[
+  {
+    "slug": "mobile-app",
+    "title": "Ridgeline mobile app (light and dark)",
+    "desc": "A free FigCraft mobile app template: a hiking app with home and trail screens, built with auto layout and components, in Light and Dark modes.",
+    "cat": "Mobile app · .figcraft file",
+    "whatDesc": "Ridgeline is a fictional hiking app. The file holds phone screens — Home in light mode, a trail detail page and Home in dark mode — built from components with auto layout. The light and dark versions come from one set of colour variables, switched by a Theme collection mode.",
+    "bullets": [
+      "Home screen with greeting, search field, filter chips, a featured trail card and a list of nearby trails",
+      "Trail detail screen with an illustrated header, difficulty tags, distance, elevation and duration stats and an elevation chart",
+      "The same Home frame in Dark mode, from the Theme variable collection",
+      "A Ready for dev status and a Dev Mode annotation on the home screen"
+    ],
+    "extraSections": [
+      {
+        "heading": "More templates",
+        "paras": [
+          "Design system",
+          "Ridgeline UI design system",
+          "Prototype",
+          "Ridgeline onboarding prototype",
+          "Dashboard",
+          "Ridgeline Studio analytics dashboard",
+          "Effects & vectors",
+          "Glass weather widget and vector marks"
+        ],
+        "list": [
+          "Design system Ridgeline UI design system",
+          "Prototype Ridgeline onboarding prototype",
+          "Dashboard Ridgeline Studio analytics dashboard",
+          "Effects & vectors Glass weather widget and vector marks"
+        ],
+        "steps": []
+      }
+    ],
+    "rawFile": "ridgeline-app.figcraft",
+    "imgs": [
+      "app-home.webp",
+      "app-trail.webp",
+      "app-home-dark.webp"
+    ],
+    "localImg": [
+      "app-home.webp",
+      "app-trail.webp",
+      "app-home-dark.webp"
+    ],
+    "otherImgs": []
+  },
+  {
+    "slug": "design-system",
+    "title": "Ridgeline UI design system",
+    "desc": "A free FigCraft design system file: button, toggle, search field and icon components with variants, plus colour ramps where every swatch is a paint style.",
+    "cat": "Design system · .figcraft file",
+    "whatDesc": "The Ridgeline UI design system is the component library behind the Ridgeline app. It shows how FigCraft handles component sets, variant properties and the Assets panel, and how paint styles turn into a documented colour palette.",
+    "bullets": [
+      "Button, Difficulty, Search field, Toggle and icon components",
+      "A Button component set with nine variants",
+      "Colour ramps — Pine greens, Sunset oranges and Slate greys — with every swatch a paint style",
+      "Assets panel with live thumbnails of every component"
+    ],
+    "extraSections": [
+      {
+        "heading": "More templates",
+        "paras": [
+          "Mobile app",
+          "Ridgeline mobile app (light and dark)",
+          "Prototype",
+          "Ridgeline onboarding prototype",
+          "Dashboard",
+          "Ridgeline Studio analytics dashboard",
+          "Effects & vectors",
+          "Glass weather widget and vector marks"
+        ],
+        "list": [
+          "Mobile app Ridgeline mobile app (light and dark)",
+          "Prototype Ridgeline onboarding prototype",
+          "Dashboard Ridgeline Studio analytics dashboard",
+          "Effects & vectors Glass weather widget and vector marks"
+        ],
+        "steps": []
+      }
+    ],
+    "rawFile": "ridgeline-design-system.figcraft",
+    "imgs": [
+      "components.webp",
+      "ds-colour.webp"
+    ],
+    "localImg": [
+      "components.webp"
+    ],
+    "otherImgs": [
+      "ds-colour.webp"
+    ]
+  },
+  {
+    "slug": "onboarding-prototype",
+    "title": "Ridgeline onboarding prototype",
+    "desc": "A free FigCraft prototype template: four onboarding screens joined by prototype connections, transitions, back actions and a flow.",
+    "cat": "Prototype · .figcraft file",
+    "whatDesc": "This file is a clickable onboarding flow for the Ridgeline app. Four phone screens are wired together in the Prototype tab — Get started, Continue, Allow location and Not now — so you can study how FigCraft builds interactions and play them in its presentation view.",
+    "bullets": [
+      "Four onboarding screens in one flow",
+      "Connections from buttons to the next screen",
+      "Transitions and back actions",
+      "A named flow you can present"
+    ],
+    "extraSections": [
+      {
+        "heading": "More templates",
+        "paras": [
+          "Mobile app",
+          "Ridgeline mobile app (light and dark)",
+          "Design system",
+          "Ridgeline UI design system",
+          "Dashboard",
+          "Ridgeline Studio analytics dashboard",
+          "Effects & vectors",
+          "Glass weather widget and vector marks"
+        ],
+        "list": [
+          "Mobile app Ridgeline mobile app (light and dark)",
+          "Design system Ridgeline UI design system",
+          "Dashboard Ridgeline Studio analytics dashboard",
+          "Effects & vectors Glass weather widget and vector marks"
+        ],
+        "steps": []
+      }
+    ],
+    "rawFile": "ridgeline-onboarding.figcraft",
+    "imgs": [
+      "prototype.webp"
+    ],
+    "localImg": [
+      "prototype.webp"
+    ],
+    "otherImgs": []
+  },
+  {
+    "slug": "dashboard",
+    "title": "Ridgeline Studio analytics dashboard",
+    "desc": "A free FigCraft dashboard template: a desktop analytics dashboard on a 12-column grid with KPI cards, charts drawn from shapes, styles and a data table.",
+    "cat": "Dashboard · .figcraft file",
+    "whatDesc": "Ridgeline Studio is a web analytics dashboard for a fictional trail operator. It is laid out on a 12-column layout grid with paint, text, effect and grid styles, and every chart — sparklines, grouped bars, a donut and an area chart — is drawn from shapes and vectors.",
+    "bullets": [
+      "Dark sidebar navigation and KPI cards with sparklines",
+      "Grouped bar chart with a tooltip, donut chart and area chart",
+      "Table of top trails",
+      "Shown in both FigCraft UI themes in the official screenshots"
+    ],
+    "extraSections": [
+      {
+        "heading": "More templates",
+        "paras": [
+          "Mobile app",
+          "Ridgeline mobile app (light and dark)",
+          "Design system",
+          "Ridgeline UI design system",
+          "Prototype",
+          "Ridgeline onboarding prototype",
+          "Effects & vectors",
+          "Glass weather widget and vector marks"
+        ],
+        "list": [
+          "Mobile app Ridgeline mobile app (light and dark)",
+          "Design system Ridgeline UI design system",
+          "Prototype Ridgeline onboarding prototype",
+          "Effects & vectors Glass weather widget and vector marks"
+        ],
+        "steps": []
+      }
+    ],
+    "rawFile": "ridgeline-studio-dashboard.figcraft",
+    "imgs": [
+      "dashboard.webp",
+      "dashboard-light.webp"
+    ],
+    "localImg": [
+      "dashboard.webp",
+      "dashboard-light.webp"
+    ],
+    "otherImgs": []
+  },
+  {
+    "slug": "glass-and-vectors",
+    "title": "Glass weather widget and vector marks",
+    "desc": "A free FigCraft file of glass effects and vector work: a frosted weather widget with background blur, plus boolean marks, angular gradients and variable-width strokes.",
+    "cat": "Effects & vectors · .figcraft file",
+    "whatDesc": "This file shows FigCraft’s rendering and vector tools. A glass weather widget sits over blurred colour fields, and three vector marks use union, subtract and exclude booleans, an angular gradient and a tapered variable-width stroke.",
+    "bullets": [
+      "A frosted glass weather card with background blur over layer-blurred colour fields",
+      "A cloud made with a boolean union",
+      "A mountain mark from unioned peaks minus a sun, and a knot of excluded rings",
+      "A tapered gradient wave with a variable-width stroke"
+    ],
+    "extraSections": [
+      {
+        "heading": "More templates",
+        "paras": [
+          "Mobile app",
+          "Ridgeline mobile app (light and dark)",
+          "Design system",
+          "Ridgeline UI design system",
+          "Prototype",
+          "Ridgeline onboarding prototype",
+          "Dashboard",
+          "Ridgeline Studio analytics dashboard"
+        ],
+        "list": [
+          "Mobile app Ridgeline mobile app (light and dark)",
+          "Design system Ridgeline UI design system",
+          "Prototype Ridgeline onboarding prototype",
+          "Dashboard Ridgeline Studio analytics dashboard"
+        ],
+        "steps": []
+      }
+    ],
+    "rawFile": "glass-and-vectors.figcraft",
+    "imgs": [
+      "glass.webp",
+      "vectors.webp",
+      "vector-edit.webp"
+    ],
+    "localImg": [
+      "glass.webp",
+      "vectors.webp",
+      "vector-edit.webp"
+    ],
+    "otherImgs": []
+  }
+]

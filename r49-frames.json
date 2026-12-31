@@ -6,7 +6,8 @@
     "width": 1440,
     "height": 900,
     "children": 2,
-    "file": "1-portal-utama.webp"
+    "file": "1-portal-utama.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "147",
@@ -15,7 +16,8 @@
     "width": 1440,
     "height": 980,
     "children": 2,
-    "file": "2-form-permintaan.webp"
+    "file": "2-form-permintaan.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "4294967297",
@@ -24,7 +26,8 @@
     "width": 1440,
     "height": 1434,
     "children": 2,
-    "file": "form-permintaan-1.webp"
+    "file": "form-permintaan-1.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "295",
@@ -33,7 +36,8 @@
     "width": 1440,
     "height": 1006,
     "children": 2,
-    "file": "9-form-validasi.webp"
+    "file": "9-form-validasi.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "441",
@@ -42,7 +46,8 @@
     "width": 1440,
     "height": 960,
     "children": 2,
-    "file": "9c-form-validasi-lanjutan-2.webp"
+    "file": "9c-form-validasi-lanjutan-2.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "584",
@@ -51,7 +56,8 @@
     "width": 1440,
     "height": 960,
     "children": 2,
-    "file": "9b-form-validasi-lanjutan.webp"
+    "file": "9b-form-validasi-lanjutan.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "727",
@@ -60,7 +66,8 @@
     "width": 1440,
     "height": 900,
     "children": 2,
-    "file": "3-konfirmasi-tiket.webp"
+    "file": "3-konfirmasi-tiket.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "796",
@@ -69,7 +76,8 @@
     "width": 1440,
     "height": 900,
     "children": 2,
-    "file": "4-papan-pic-duty-officer.webp"
+    "file": "4-papan-pic-duty-officer.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "969",
@@ -78,7 +86,8 @@
     "width": 1440,
     "height": 900,
     "children": 2,
-    "file": "5-faq-self-service.webp"
+    "file": "5-faq-self-service.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "1105",
@@ -87,7 +96,8 @@
     "width": 1440,
     "height": 900,
     "children": 2,
-    "file": "5d-faq-self-service-hal-4.webp"
+    "file": "5d-faq-self-service-hal-4.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "1241",
@@ -96,7 +106,8 @@
     "width": 1440,
     "height": 900,
     "children": 2,
-    "file": "5c-faq-self-service-hal-3.webp"
+    "file": "5c-faq-self-service-hal-3.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "1377",
@@ -105,7 +116,8 @@
     "width": 1440,
     "height": 900,
     "children": 2,
-    "file": "5b-faq-self-service-hal-2.webp"
+    "file": "5b-faq-self-service-hal-2.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "1513",
@@ -114,7 +126,8 @@
     "width": 1440,
     "height": 900,
     "children": 2,
-    "file": "6-tracker-status.webp"
+    "file": "6-tracker-status.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "1696",
@@ -123,7 +136,8 @@
     "width": 1440,
     "height": 900,
     "children": 2,
-    "file": "6b-tracker-tampilan-publik.webp"
+    "file": "6b-tracker-tampilan-publik.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "1877",
@@ -132,7 +146,8 @@
     "width": 1440,
     "height": 900,
     "children": 2,
-    "file": "7-detail-tiket.webp"
+    "file": "7-detail-tiket.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2036",
@@ -141,7 +156,8 @@
     "width": 1440,
     "height": 900,
     "children": 2,
-    "file": "7b-detail-tiket-urgensi-mendesak.webp"
+    "file": "7b-detail-tiket-urgensi-mendesak.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2198",
@@ -150,7 +166,8 @@
     "width": 1440,
     "height": 900,
     "children": 2,
-    "file": "8-artikel-faq.webp"
+    "file": "8-artikel-faq.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2276",
@@ -159,7 +176,8 @@
     "width": 640,
     "height": 432,
     "children": 5,
-    "file": "overlay-minta-info-tambahan.webp"
+    "file": "overlay-minta-info-tambahan.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2289",
@@ -168,7 +186,8 @@
     "width": 560,
     "height": 308,
     "children": 3,
-    "file": "overlay-tandai-selesai.webp"
+    "file": "overlay-tandai-selesai.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2299",
@@ -177,7 +196,8 @@
     "width": 1440,
     "height": 900,
     "children": 2,
-    "file": "10-empty-state-riwayat-tiket.webp"
+    "file": "10-empty-state-riwayat-tiket.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2340",
@@ -186,7 +206,8 @@
     "width": 640,
     "height": 800,
     "children": 5,
-    "file": "overlay-konfirmasi-kirim.webp"
+    "file": "overlay-konfirmasi-kirim.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2353",
@@ -195,7 +216,8 @@
     "width": 560,
     "height": 436,
     "children": 4,
-    "file": "overlay-mengirim.webp"
+    "file": "overlay-mengirim.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2361",
@@ -204,7 +226,8 @@
     "width": 560,
     "height": 732,
     "children": 5,
-    "file": "overlay-permintaan-terkirim.webp"
+    "file": "overlay-permintaan-terkirim.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2374",
@@ -213,7 +236,8 @@
     "width": 560,
     "height": 732,
     "children": 5,
-    "file": "overlay-tukar-shift-diajukan.webp"
+    "file": "overlay-tukar-shift-diajukan.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2387",
@@ -222,7 +246,8 @@
     "width": 560,
     "height": 620,
     "children": 5,
-    "file": "overlay-gagal-mengirim.webp"
+    "file": "overlay-gagal-mengirim.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2398",
@@ -231,7 +256,8 @@
     "width": 560,
     "height": 1172,
     "children": 8,
-    "file": "overlay-tukar-shift.webp"
+    "file": "overlay-tukar-shift.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2421",
@@ -240,7 +266,8 @@
     "width": 640,
     "height": 780,
     "children": 5,
-    "file": "overlay-tolak-tiket.webp"
+    "file": "overlay-tolak-tiket.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2434",
@@ -249,7 +276,8 @@
     "width": 560,
     "height": 1056,
     "children": 6,
-    "file": "overlay-turunkan-urgensi.webp"
+    "file": "overlay-turunkan-urgensi.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2455",
@@ -258,7 +286,8 @@
     "width": 320,
     "height": 204,
     "children": 2,
-    "file": "overlay-tooltip-sla.webp"
+    "file": "overlay-tooltip-sla.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2458",
@@ -267,7 +296,8 @@
     "width": 360,
     "height": 64,
     "children": 2,
-    "file": "overlay-draft-tersimpan.webp"
+    "file": "overlay-draft-tersimpan.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2462",
@@ -276,7 +306,8 @@
     "width": 360,
     "height": 64,
     "children": 2,
-    "file": "overlay-id-disalin.webp"
+    "file": "overlay-id-disalin.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2466",
@@ -285,7 +316,8 @@
     "width": 360,
     "height": 272,
     "children": 4,
-    "file": "overlay-duty-senin.webp"
+    "file": "overlay-duty-senin.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2471",
@@ -294,7 +326,8 @@
     "width": 360,
     "height": 272,
     "children": 4,
-    "file": "overlay-duty-selasa.webp"
+    "file": "overlay-duty-selasa.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2476",
@@ -303,7 +336,8 @@
     "width": 360,
     "height": 272,
     "children": 4,
-    "file": "overlay-duty-rabu.webp"
+    "file": "overlay-duty-rabu.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2481",
@@ -312,7 +346,8 @@
     "width": 360,
     "height": 272,
     "children": 4,
-    "file": "overlay-duty-kamis.webp"
+    "file": "overlay-duty-kamis.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2486",
@@ -321,7 +356,8 @@
     "width": 360,
     "height": 272,
     "children": 4,
-    "file": "overlay-duty-jumat.webp"
+    "file": "overlay-duty-jumat.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2491",
@@ -330,7 +366,8 @@
     "width": 560,
     "height": 468,
     "children": 4,
-    "file": "overlay-konfirmasi-generik.webp"
+    "file": "overlay-konfirmasi-generik.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2501",
@@ -339,7 +376,8 @@
     "width": 560,
     "height": 714,
     "children": 4,
-    "file": "overlay-sukses-generik.webp"
+    "file": "overlay-sukses-generik.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2510",
@@ -348,7 +386,8 @@
     "width": 560,
     "height": 714,
     "children": 4,
-    "file": "overlay-gagal-generik.webp"
+    "file": "overlay-gagal-generik.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2522",
@@ -357,7 +396,8 @@
     "width": 560,
     "height": 502,
     "children": 4,
-    "file": "overlay-info-generik.webp"
+    "file": "overlay-info-generik.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2530",
@@ -366,7 +406,8 @@
     "width": 560,
     "height": 3154,
     "children": 5,
-    "file": "state-portal-utama.webp"
+    "file": "state-portal-utama.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2562",
@@ -375,7 +416,8 @@
     "width": 1440,
     "height": 902,
     "children": 2,
-    "file": "11-koordinator-dashboard.webp"
+    "file": "11-koordinator-dashboard.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2695",
@@ -384,7 +426,8 @@
     "width": 1440,
     "height": 902,
     "children": 2,
-    "file": "12-koordinator-semua-tiket.webp"
+    "file": "12-koordinator-semua-tiket.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2859",
@@ -393,7 +436,8 @@
     "width": 1440,
     "height": 902,
     "children": 2,
-    "file": "13-koordinator-kelola-pic-shift.webp"
+    "file": "13-koordinator-kelola-pic-shift.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "2979",
@@ -402,7 +446,8 @@
     "width": 1440,
     "height": 902,
     "children": 2,
-    "file": "14-koordinator-statistik-sla.webp"
+    "file": "14-koordinator-statistik-sla.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "3089",
@@ -411,7 +456,8 @@
     "width": 1440,
     "height": 900,
     "children": 64,
-    "file": "15-peta-struktur-situs-tujuan-tombol.webp"
+    "file": "15-peta-struktur-situs-tujuan-tombol.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "3189",
@@ -420,7 +466,8 @@
     "width": 1440,
     "height": 902,
     "children": 2,
-    "file": "16-ruang-kerja-pic.webp"
+    "file": "16-ruang-kerja-pic.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "3310",
@@ -429,7 +476,8 @@
     "width": 1440,
     "height": 902,
     "children": 2,
-    "file": "17-pusat-notifikasi-riwayat.webp"
+    "file": "17-pusat-notifikasi-riwayat.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "3417",
@@ -438,7 +486,8 @@
     "width": 1440,
     "height": 902,
     "children": 2,
-    "file": "18-detail-lampiran-komentar.webp"
+    "file": "18-detail-lampiran-komentar.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "3511",
@@ -447,7 +496,8 @@
     "width": 1440,
     "height": 902,
     "children": 2,
-    "file": "19-pencarian-global-filter-lanjutan.webp"
+    "file": "19-pencarian-global-filter-lanjutan.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "3646",
@@ -456,7 +506,8 @@
     "width": 3440,
     "height": 2100,
     "children": 38,
-    "file": "20-work-tree-ui-ux.webp"
+    "file": "20-work-tree-ui-ux.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "3739",
@@ -465,7 +516,8 @@
     "width": 1440,
     "height": 900,
     "children": 2,
-    "file": "21-pustaka-state-komponen.webp"
+    "file": "21-pustaka-state-komponen.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "4294967445",
@@ -474,7 +526,8 @@
     "width": 1440,
     "height": 780,
     "children": 2,
-    "file": "form-permintaan-2.webp"
+    "file": "form-permintaan-2.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "4294967616",
@@ -483,7 +536,8 @@
     "width": 520,
     "height": 594,
     "children": 9,
-    "file": "sheet-pilih-jenis-permintaan.webp"
+    "file": "sheet-pilih-jenis-permintaan.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "4294967788",
@@ -492,7 +546,8 @@
     "width": 1440,
     "height": 618,
     "children": 3,
-    "file": "form-permintaan-3.webp"
+    "file": "form-permintaan-3.webp",
+    "page": "01 · Screens"
   },
   {
     "id": "4294967854",
@@ -501,6 +556,177 @@
     "width": 520,
     "height": 594,
     "children": 9,
-    "file": "sheet-pilih-divisi.webp"
+    "file": "sheet-pilih-divisi.webp",
+    "page": "01 · Screens"
+  },
+  {
+    "id": "10283",
+    "name": "00 · Design system",
+    "slug": "design-system-board",
+    "width": 1440,
+    "height": 2112,
+    "children": 5,
+    "file": "design-system-board.webp",
+    "page": "02 · Design system"
+  },
+  {
+    "id": "10482",
+    "name": "01 · Komponen",
+    "slug": "components-showcase",
+    "width": 1440,
+    "height": 1560,
+    "children": 23,
+    "file": "components-showcase.webp",
+    "page": "02 · Design system"
+  },
+  {
+    "id": "10657",
+    "name": "04 · Icon set",
+    "slug": "icon-set",
+    "width": 1440,
+    "height": 458,
+    "children": 3,
+    "file": "icon-set.webp",
+    "page": "02 · Design system"
+  },
+  {
+    "id": "10697",
+    "name": "Tab",
+    "slug": "set-tab",
+    "width": 250,
+    "height": 236,
+    "children": 5,
+    "file": "set-tab.webp",
+    "page": "02 · Design system"
+  },
+  {
+    "id": "10713",
+    "name": "Chip/Filter",
+    "slug": "set-chip-filter",
+    "width": 204,
+    "height": 236,
+    "children": 5,
+    "file": "set-chip-filter.webp",
+    "page": "02 · Design system"
+  },
+  {
+    "id": "10724",
+    "name": "Check/Item",
+    "slug": "set-check-item",
+    "width": 422,
+    "height": 98,
+    "children": 2,
+    "file": "set-check-item.webp",
+    "page": "02 · Design system"
+  },
+  {
+    "id": "10732",
+    "name": "Pagination",
+    "slug": "set-pagination",
+    "width": 244,
+    "height": 216,
+    "children": 4,
+    "file": "set-pagination.webp",
+    "page": "02 · Design system"
+  },
+  {
+    "id": "10777",
+    "name": "Ikon/24",
+    "slug": "set-ikon-24",
+    "width": 944,
+    "height": 64,
+    "children": 12,
+    "file": "set-ikon-24.webp",
+    "page": "02 · Design system"
+  },
+  {
+    "id": "10846",
+    "name": "Button/State",
+    "slug": "set-button-state",
+    "width": 1460,
+    "height": 84,
+    "children": 3,
+    "file": "set-button-state.webp",
+    "page": "02 · Design system"
+  },
+  {
+    "id": "10802",
+    "name": "Ilustrasi/Empty",
+    "slug": "ilustrasi-empty",
+    "width": 560,
+    "height": 360,
+    "children": 0,
+    "file": "ilustrasi-empty.webp",
+    "page": "02 · Design system"
+  },
+  {
+    "id": "10809",
+    "name": "Ilustrasi/Error",
+    "slug": "ilustrasi-error",
+    "width": 560,
+    "height": 360,
+    "children": 0,
+    "file": "ilustrasi-error.webp",
+    "page": "02 · Design system"
+  },
+  {
+    "id": "10813",
+    "name": "Ilustrasi/Sukses",
+    "slug": "ilustrasi-sukses",
+    "width": 560,
+    "height": 360,
+    "children": 0,
+    "file": "ilustrasi-sukses.webp",
+    "page": "02 · Design system"
+  },
+  {
+    "id": "10816",
+    "name": "State/Loading",
+    "slug": "state-loading",
+    "width": 560,
+    "height": 360,
+    "children": 0,
+    "file": "state-loading.webp",
+    "page": "02 · Design system"
+  },
+  {
+    "id": "10823",
+    "name": "State/Empty",
+    "slug": "state-empty",
+    "width": 560,
+    "height": 360,
+    "children": 0,
+    "file": "state-empty.webp",
+    "page": "02 · Design system"
+  },
+  {
+    "id": "10833",
+    "name": "State/Error",
+    "slug": "state-error",
+    "width": 560,
+    "height": 360,
+    "children": 0,
+    "file": "state-error.webp",
+    "page": "02 · Design system"
+  },
+  {
+    "id": "10840",
+    "name": "State/Sukses",
+    "slug": "state-sukses",
+    "width": 560,
+    "height": 360,
+    "children": 0,
+    "file": "state-sukses.webp",
+    "page": "02 · Design system"
+  },
+  {
+    "id": "10853",
+    "name": "Wireflow · PAIISOL Service Hub",
+    "slug": "wireflow-peta-lengkap",
+    "width": 3800,
+    "height": 3800,
+    "children": 43,
+    "file": "wireflow-peta-lengkap.webp",
+    "page": "03 · Wireflow"
   }
 ]

@@ -34,7 +34,8 @@ jobs:
 
       - name: Assemble static site
         run: |
-          cp index.html run.html player.html viewer.html frames.html files.html templates.html guides.html download.html about.html contact.html privacy-policy.html terms-of-service.html disclaimer.html flows.json r49-frames.json files.json logo.svg README.md .nojekyll site/
+          cp index.html run.html player.html viewer.html frames.html files.html templates.html guides.html download.html about.html contact.html privacy-policy.html terms-of-service.html disclaimer.html flows.json r49-frames.json files.json logo.svg README.md .nojekyll manifest.json sw.js site/
+          cp template-*.html site/ 2>/dev/null || true
           cp -r assets site/assets
           mkdir -p site/projects site/guides
           cp -r projects/* site/projects/ 2>/dev/null || true
