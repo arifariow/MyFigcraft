@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Run PAIISOL Service Hub r49 — FigCraft Online</title>
+  <title>Run PAIISOL — FigCraft Online Editor</title>
   <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
   <link rel="stylesheet" href="./assets/site.css">
   <script>
@@ -20,13 +20,29 @@
 <body>
   <div class="runner-shell">
     <div class="runner-bar">
-      <a class="brand" href="./index.html"><img src="./assets/logo.svg" alt="FigCraft"><span>PAIISOL Service Hub r49 · Editor</span></a>
-      <span class="runner-status" id="status">Memuat file r49…</span>
+      <a class="brand" href="./index.html"><img src="./assets/logo.svg" alt="FigCraft"><span>PAIISOL · Editor</span></a>
+      <select id="file-select" aria-label="Pilih file PAIISOL">
+        <option value="projects/PAIISOL-Service-Hub-r49.figcraft">PAIISOL-Service-Hub-r49.figcraft (5.9 MB · 57 frame)</option>
+        <option value="projects/PAIISOL-Service-Hub-v51.figcraft">PAIISOL-Service-Hub-v51.figcraft (v51 · 10 halaman)</option>
+        <option value="projects/PAIISOL-Flow-Atlas.figcraft">PAIISOL-Flow-Atlas.figcraft (atlas alur)</option>
+        <option value="projects/PAIISOL-Boards.figcraft">PAIISOL-Boards.figcraft (whiteboard)</option>
+        <option value="projects/PAIISOL-Alur.figcraft">PAIISOL-Alur.figcraft (diagram alur)</option>
+        <optgroup label="Official FigCraft v0.21.0 examples">
+          <option value="projects/examples/ridgeline-app.figcraft">ridgeline-app.figcraft (mobile app)</option>
+          <option value="projects/examples/ridgeline-design-system.figcraft">ridgeline-design-system.figcraft (design system)</option>
+          <option value="projects/examples/ridgeline-onboarding.figcraft">ridgeline-onboarding.figcraft (prototype)</option>
+          <option value="projects/examples/ridgeline-studio-dashboard.figcraft">ridgeline-studio-dashboard.figcraft (dashboard)</option>
+          <option value="projects/examples/glass-and-vectors.figcraft">glass-and-vectors.figcraft (effects &amp; vectors)</option>
+        </optgroup>
+      </select>
+      <span class="runner-status" id="status">Memuat file…</span>
       <div class="controls">
+        <button class="btn btn-outline btn-sm" id="btn-webgl" type="button" title="Paksa renderer WebGL2 jika WebGPU bermasalah">Reload ?webgl</button>
         <a class="btn btn-outline btn-sm" href="./player.html">Mode Presentasi</a>
-        <a class="btn btn-outline btn-sm" id="btn-download-saved" href="./projects/PAIISOL-Service-Hub-r49.figcraft" download hidden>Unduh hasil edit (.figcraft)</a>
-        <button class="btn btn-brand btn-sm" id="btn-reload" type="button">Muat ulang r49</button>
-        <a class="btn btn-ghost btn-sm" href="./index.html">Beranda</a>
+        <a class="btn btn-outline btn-sm" id="btn-download-saved" href="./projects/PAIISOL-Service-Hub-r49.figcraft" download hidden>Unduh hasil edit</a>
+        <button class="btn btn-brand btn-sm" id="btn-reload" type="button">Muat ulang</button>
+        <a class="btn btn-ghost btn-sm" href="./frames.html">Galeri</a>
+        <a class="btn btn-ghost btn-sm" href="./files.html">Files</a><a class="btn btn-ghost btn-sm" href="./index.html">Beranda</a>
       </div>
     </div>
     <div class="runner-frame">
@@ -36,28 +52,68 @@
 
   <script>
     (function () {
-      var REPO_FILE = "./projects/PAIISOL-Service-Hub-r49.figcraft";
-      var FILE_NAME = "PAIISOL-Service-Hub-r49.figcraft";
       var frame = document.getElementById("editor-frame");
       var status = document.getElementById("status");
       var dlBtn = document.getElementById("btn-download-saved");
       var reloadBtn = document.getElementById("btn-reload");
-      var r49Bytes = null;
+      var webglBtn = document.getElementById("btn-webgl");
+      var fileSel = document.getElementById("file-select");
+      var params = new URLSearchParams(window.location.search);
+      var initialFile = params.get("file");
+      // Normalize ?file= so paths like "projects/PAIISOL-Service-Hub-v51.figcraft" or bare filename match an option.
+      function normalizePath(v) {
+        return String(v || "").trim().replace(/^\.\//, "").replace(/^\/+/, "");
+      }
+      function matchOption(sel) {
+        for (var i = 0; i < sel.options.length; i++) {
+          var ov = normalizePath(sel.options[i].value);
+          if (ov === normalizePath(initialFile)) { sel.selectedIndex = i; return true; }
+        }
+        // Fallback: match by basename
+        var base = normalizePath(initialFile).split("/").pop();
+        for (var j = 0; j < sel.options.length; j++) {
+          if (sel.options[j].value.split("/").pop() === base) { sel.selectedIndex = j; return true; }
+        }
+        return false;
+      }
+      if (initialFile) {
+        var matched = matchOption(fileSel);
+        if (!matched) {
+          // Dynamically add unknown file option so arbitrary projects/*.figcraft also works.
+          var opt = document.createElement("option");
+          opt.value = normalizePath(initialFile).startsWith("projects/") ? normalizePath(initialFile) : ("projects/" + normalizePath(initialFile));
+          opt.textContent = opt.value.split("/").pop();
+          fileSel.appendChild(opt);
+          fileSel.value = opt.value;
+        }
+      }
+
+      var activeFile = fileSel.value;
+      var activeName = activeFile.split("/").pop();
+      var fileBytes = null;
       var lastBlobUrl = null;
-      var saveCounter = 0;
 
       function setStatus(text) { status.textContent = text; }
 
-      function fetchR49() {
-        setStatus("Mengunduh PAIISOL-Service-Hub-r49.figcraft…");
-        return fetch(REPO_FILE, { cache: "no-store" })
+      function fetchFile(path) {
+        var name = path.split("/").pop();
+        setStatus("Mengunduh " + name + "…");
+        return fetch("./" + path, { cache: "no-store" })
           .then(function (r) {
             if (!r.ok) throw new Error("HTTP " + r.status);
             return r.arrayBuffer();
           })
           .then(function (buf) {
-            r49Bytes = buf;
-            setStatus("r49 siap (" + (buf.byteLength / 1048576).toFixed(1) + " MB) — menunggu editor…");
+            fileBytes = buf;
+            activeName = name;
+            // Update download fallback link
+            if (dlBtn) {
+              dlBtn.href = "./" + path;
+              dlBtn.download = name;
+              dlBtn.textContent = "Unduh " + name;
+              dlBtn.hidden = false;
+            }
+            setStatus(name + " siap (" + (buf.byteLength / 1048576).toFixed(1) + " MB) — menunggu editor…");
             return buf;
           });
       }
@@ -73,33 +129,28 @@
       }
 
       function sendOpen() {
-        if (!r49Bytes || !frame.contentWindow) return;
+        if (!fileBytes || !frame.contentWindow) return;
         postHostHello();
-        // Pass a slice so the cached r49Bytes stays reusable for reloads.
-        var copy = new Uint8Array(r49Bytes.slice(0));
+        var copy = new Uint8Array(fileBytes.slice(0));
         frame.contentWindow.postMessage({
           type: "figcraft:open",
-          name: FILE_NAME,
+          name: activeName,
           bytes: copy
         }, window.location.origin);
-        setStatus("PAIISOL-Service-Hub-r49 dibuka di editor");
+        setStatus(activeName + " dibuka di editor");
       }
 
       function triggerDownload(name, buffer) {
         if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
         var blob = new Blob([buffer], { type: "application/octet-stream" });
         lastBlobUrl = URL.createObjectURL(blob);
-        var outName = name || FILE_NAME;
-
-        // Keep a persistent button as backup.
+        var outName = name || activeName;
         if (dlBtn) {
           dlBtn.href = lastBlobUrl;
           dlBtn.download = outName;
           dlBtn.textContent = "Unduh " + outName;
           dlBtn.hidden = false;
         }
-
-        // Trigger automatic browser download like the standalone editor would.
         try {
           var a = document.createElement("a");
           a.href = lastBlobUrl;
@@ -118,10 +169,10 @@
         if (!d || typeof d.type !== "string") return;
 
         if (d.type === "figcraft:ready") {
-          setStatus("Editor siap — membuka r49…");
+          setStatus("Editor siap — membuka " + activeName + "…");
           postHostHello();
-          if (r49Bytes) sendOpen();
-          else fetchR49().then(sendOpen).catch(function (e) { setStatus("Gagal memuat r49: " + e.message); });
+          if (fileBytes) sendOpen();
+          else fetchFile(activeFile).then(sendOpen).catch(function (e) { setStatus("Gagal memuat: " + e.message); });
           return;
         }
         if (d.type === "figcraft:dirty") {
@@ -134,10 +185,9 @@
           if (raw instanceof ArrayBuffer) bytes = raw;
           else if (raw && typeof raw.byteLength === "number") bytes = raw.buffer ? raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) : raw;
           if (!bytes) return;
-          var outName = d.name || FILE_NAME;
+          var outName = d.name || activeName;
           triggerDownload(outName, bytes);
           saveToIndexedDb(outName, bytes);
-          // Host confirms the save so managed saves clear the dirty flag.
           if (d.id) {
             frame.contentWindow.postMessage({ type: "figcraft:saved", id: d.id }, window.location.origin);
           }
@@ -168,23 +218,31 @@
         } catch (e) {}
       }
 
-      reloadBtn.addEventListener("click", function () {
-        saveCounter++;
-        postHostHello();
-        fetchR49().then(sendOpen).catch(function (e) { setStatus("Gagal muat ulang: " + e.message); });
+      fileSel.addEventListener("change", function () {
+        activeFile = fileSel.value;
+        activeName = activeFile.split("/").pop();
+        fileBytes = null;
+        var url = new URL(window.location.href);
+        url.searchParams.set("file", activeFile);
+        history.replaceState(null, "", url.toString());
+        // Reload iframe so host-bridge starts clean with empty session for the new document.
+        frame.src = frame.src.split("#")[0];
+        fetchFile(activeFile).catch(function (e) { setStatus("Gagal memuat: " + e.message); });
       });
 
-      // Prefetch r49 while the editor loads.
-      fetchR49().catch(function (e) { setStatus("Gagal memuat r49: " + e.message); });
+      reloadBtn.addEventListener("click", function () {
+        postHostHello();
+        fetchFile(activeFile).then(sendOpen).catch(function (e) { setStatus("Gagal muat ulang: " + e.message); });
+      });
 
-      // Safety: if the editor is already ready before our script attached, ask it to re-announce by reloading once.
-      setTimeout(function () {
-        if (!r49Bytes) return;
-        // If nothing happened after 20s, still push host hello + open (usable once wasm bridge listens).
-        if (status.textContent.indexOf("dibuka") === -1 && status.textContent.indexOf("siap") === -1) {
-          sendOpen();
-        }
-      }, 20000);
+      webglBtn.addEventListener("click", function () {
+        frame.src = "./editor/index.html?host=parent&save=managed&webgl";
+        fileBytes = null;
+        // figcraft:ready listener will open the file once the iframe restarts.
+      });
+
+      // Prefetch immediately while editor loads.
+      fetchFile(activeFile).catch(function (e) { setStatus("Gagal memuat: " + e.message); });
     })();
   </script>
 </body>

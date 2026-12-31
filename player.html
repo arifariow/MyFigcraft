@@ -20,12 +20,13 @@
 <body>
   <div class="runner-shell">
     <div class="runner-bar">
-      <a class="brand" href="./index.html"><img src="./assets/logo.svg" alt="FigCraft"><span>PAIISOL Service Hub r49 · Presenter</span></a>
+      <a class="brand" href="./index.html"><img src="./assets/logo.svg" alt="FigCraft"><span>PAIISOL Service Hub · Presenter</span></a>
       <div class="controls">
         <select id="flow-select" aria-label="Pilih flow"></select>
         <button class="btn btn-brand btn-sm" id="btn-play" type="button">Putar Flow</button>
         <a class="btn btn-outline btn-sm" href="./run.html">Buka di Editor</a>
-        <a class="btn btn-ghost btn-sm" href="./index.html">Beranda</a>
+        <a class="btn btn-ghost btn-sm" href="./frames.html">Galeri</a>
+        <a class="btn btn-ghost btn-sm" href="./files.html">Files</a><a class="btn btn-ghost btn-sm" href="./index.html">Beranda</a>
       </div>
     </div>
     <div class="runner-frame">
@@ -35,21 +36,30 @@
 
   <script>
     (function () {
-      // Relative to ./editor/index.html — resolves to /projects/PAIISOL-Service-Hub-r49.figcraft
-      // on the same origin (works on GitHub Pages and localhost).
-      var PRESENT_PATH = "../projects/PAIISOL-Service-Hub-r49.figcraft";
+      var params = new URLSearchParams(window.location.search);
+      var customFile = params.get("file"); // optional: projects/xxx.figcraft
+      var PRESENT_PATH = "../" + (customFile || "projects/PAIISOL-Service-Hub-r49.figcraft");
+      // If file param points into a subdir (projects/examples/...), we need to resolve relative to editor/.
+      // editor/index.html is at /editor/index.html, so "../projects/..." works. For examples: "../projects/examples/..." also works.
       var BASE = new URL("./editor/index.html", window.location.href).href;
       var frame = document.getElementById("present-frame");
       var sel = document.getElementById("flow-select");
       var playBtn = document.getElementById("btn-play");
+      var initialStart = params.get("start") || "";
 
       function load(startId) {
         var hash = "present=" + PRESENT_PATH + (startId ? "&start=" + encodeURIComponent(startId) : "");
         frame.src = BASE + "#" + hash;
       }
 
-      var params = new URLSearchParams(window.location.search);
-      var initialStart = params.get("start") || "";
+      load(initialStart);
+
+      if (customFile) {
+        // Hide flow select when presenting non-r49 file (no flow metadata for it).
+        sel.style.display = "none";
+        playBtn.style.display = "none";
+        return;
+      }
 
       fetch("./flows.json", { cache: "no-store" })
         .then(function (r) { return r.json(); })
@@ -65,17 +75,10 @@
             sel.appendChild(o);
           });
           if (initialStart) sel.value = initialStart;
-          load(initialStart);
-          playBtn.addEventListener("click", function () {
-            load(sel.value);
-          });
-          sel.addEventListener("change", function () {
-            load(sel.value);
-          });
+          playBtn.addEventListener("click", function () { load(sel.value); });
+          sel.addEventListener("change", function () { load(sel.value); });
         })
-        .catch(function () {
-          load(initialStart);
-        });
+        .catch(function () {});
     })();
   </script>
 </body>

@@ -22,20 +22,31 @@ Base: `https://arifariow.github.io/MyFigcraft/`
 | :--- | :--- |
 | Beranda (clone figcraft.net) | `https://arifariow.github.io/MyFigcraft/` |
 | Editor + PAIISOL r49 | `https://arifariow.github.io/MyFigcraft/run.html` |
+| Editor file PAIISOL lain | `https://arifariow.github.io/MyFigcraft/run.html?file=projects/PAIISOL-Service-Hub-v51.figcraft` |
 | Presenter prototipe r49 | `https://arifariow.github.io/MyFigcraft/player.html` |
-| Viewer lama | `https://arifariow.github.io/MyFigcraft/viewer.html` |
+| Galeri 56 frame r49 | `https://arifariow.github.io/MyFigcraft/frames.html` |
+| Viewer live | `https://arifariow.github.io/MyFigcraft/viewer.html` |
 | Editor langsung (kosong) | `https://arifariow.github.io/MyFigcraft/editor/index.html` |
 | File r49 mentah | `https://arifariow.github.io/MyFigcraft/projects/PAIISOL-Service-Hub-r49.figcraft` |
+| Templates | `https://arifariow.github.io/MyFigcraft/templates.html` |
+| Guides (16 artikel lokal) | `https://arifariow.github.io/MyFigcraft/guides.html` |
+| Download | `https://arifariow.github.io/MyFigcraft/download.html` |
+| About | `https://arifariow.github.io/MyFigcraft/about.html` |
+| Contact / Privacy / Terms / Disclaimer | `contact.html` · `privacy-policy.html` · `terms-of-service.html` · `disclaimer.html` |
 
 ## Struktur repo
 
 ```
-index.html / run.html / player.html / viewer.html
+index.html / run.html / player.html / viewer.html / frames.html
 templates.html / guides.html / download.html / about.html
-flows.json / logo.svg / .nojekyll
-assets/                 # css, js, logo, font Inter, gambar webp, screenshot r49
-projects/               # file .figcraft (termasuk PAIISOL-Service-Hub-r49.figcraft)
-docs/                   # dokumen lama build plan & panduan
+contact.html / privacy-policy.html / terms-of-service.html / disclaimer.html
+flows.json / r49-frames.json / logo.svg / .nojekyll
+guides/                 # 16 artikel panduan lokal (dari figcraft.net)
+assets/                 # css, js, article.css, logo, font Inter, gambar webp
+  shots/                # 21 screenshot r49
+  frames/               # 56 render frame r49 (WebP 0.5x)
+projects/               # file .figcraft (r49, v51, Flow-Atlas, Boards, Alur)
+docs/                   # dokumen build plan & panduan
 scripts/                # watcher auto-sync lama
 .github/workflows/      # CI/CD deploy ke GitHub Pages (unduh figcraft-web resmi -> site/editor/)
 ```

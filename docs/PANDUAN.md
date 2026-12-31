@@ -1,76 +1,43 @@
-# Panduan Pemakaian — PAIISOL Live Viewer
+# Panduan PAIISOL Service Hub r49 — MyFigcraft
 
-## Untuk Anda (Editor)
+Situs ini adalah clone statis `figcraft.net` yang meng-host build web resmi FigCraft v0.21.0 dan proyek **PAIISOL Service Hub r49**.
 
-### 1. Jalankan Auto-Sync Watcher
+## URL Cepat
 
-Buka PowerShell dan jalankan:
+| Tujuan | URL |
+| :--- | :--- |
+| Beranda | https://arifariow.github.io/MyFigcraft/ |
+| Jalankan r49 di Editor | https://arifariow.github.io/MyFigcraft/run.html |
+| Presentasi Prototipe (46 flow) | https://arifariow.github.io/MyFigcraft/player.html |
+| Galeri 56 frame r49 | https://arifariow.github.io/MyFigcraft/frames.html |
+| Viewer live | https://arifariow.github.io/MyFigcraft/viewer.html |
+| Editor resmi kosong (all-files) | https://arifariow.github.io/MyFigcraft/editor/index.html |
+| File r49 (.figcraft) | https://arifariow.github.io/MyFigcraft/projects/PAIISOL-Service-Hub-r49.figcraft |
 
-```powershell
-powershell -ExecutionPolicy Bypass -File "C:\Users\LENOVO\.gemini\antigravity\scratch\MyFigcraft\scripts\watch-paiisol.ps1"
-```
+## Cara pakai harian
 
-Script ini akan:
-- Memantau file `.figcraft` di folder kerja Anda
-- Setiap file berubah dan disimpan, otomatis commit & push ke GitHub
-- Mendeteksi file yang sedang aktif di FigCraft (tab paling depan)
+1. **Melihat / memutar prototipe**: buka `player.html`. Pilih salah satu dari 46 flow (Portal Utama, Form, Tracker, FAQ, Detail Tiket, Koordinator, dll), lalu klik **Putar Flow**. Prototipe tampil layar penuh; klik hotspots untuk berpindah layar.
+2. **Mengedit desain**: buka `run.html`. File r49 dibuka otomatis di editor FigCraft setelah WASM selesai dimuat (≈15 MB, caching browser). Klik **File → Save** (Ctrl+S) untuk mengunduh `.figcraft` terbaru; salinan juga disimpan di IndexedDB browser.
+3. **Melihat semua halaman tanpa interaksi**: buka `frames.html` — galeri 56 frame r49 (tampilan desktop, overlay, sheet).
 
-**Tips:** Biarkan jendela PowerShell terbuka di background selama bekerja.
+## Peringatan GPU / browser
 
-### 2. Alur Kerja Harian
+Editor FigCraft membutuhkan WebGPU atau WebGL2. Jika layar editor hitam/blank:
+- Coba Chrome/Edge terbaru (desktop).
+- Tambahkan `?webgl` di URL editor (`editor/index.html?webgl`) atau tambahkan query tersebut di iframe `run.html`.
+- Jika memakai browser lama atau GPU bermasalah, gunakan `frames.html` / screenshot storyboard di beranda.
 
-1. Buka FigCraft desktop, edit file `PAIISOL-Service-Hub.figcraft`
-2. Simpan (Ctrl+S) — watcher otomatis push dalam 5 detik
-3. Selesai — teman otomatis melihat versi baru dalam ≤60 detik
+## Struktur proyek PAIISOL
 
-## Untuk Teman Anda (Penonton)
+| File | Isi |
+| :--- | :--- |
+| `projects/PAIISOL-Service-Hub-r49.figcraft` | File utama r49, 5.9 MB, 3 halaman, 57 frame, 46 flow, 820 interaksi |
+| `projects/PAIISOL-Flow-Atlas.figcraft` | Atlas alur (6+ halaman diagram) |
+| `projects/PAIISOL-Boards.figcraft` | Whiteboard catatan |
+| `projects/PAIISOL-Alur.figcraft` | Diagram alur program |
+| `flows.json` | Metadata 46 flow: `{name, start, frameName}` |
+| `r49-frames.json` | Metadata 56 frame: `{id, name, width, height, children}` |
 
-### Buka Desain
+## Realtime collaboration
 
-Cukup buka satu link:
-
-```
-https://arifariow.github.io/MyFigcraft/viewer.html
-```
-
-### Yang Terjadi Otomatis
-
-- Halaman memuat desain terbaru dari GitHub
-- Setiap 60 detik cek update — kalau Anda push versi baru, halaman otomatis reload
-- Tidak perlu refresh manual, tidak perlu minta link baru
-
-### Dua Mode Tampilan
-
-| Tombol | Fungsi |
-|---|---|
-| **Mode Presentasi** | Klik-klik prototype seperti aplikasi asli — cocok untuk halaman berprototype |
-| **Mode Editor** | Zoom & scroll bebas melihat semua halaman dan layer |
-
-Mode tersimpan di browser — pilihan terakhir tetap aktif saat buka lagi.
-
-## Arsitektur
-
-```
-Anda edit di FigCraft desktop
-        │
-        ▼ Ctrl+S
-File .figcraft tersimpan
-        │
-        ▼ (≤5 detik)
-Watcher script: git commit & push
-        │
-        ▼
-GitHub repo MyFigcraft
-        │
-        ▼ (≤60 detik)
-Viewer teman auto-reload dengan versi baru
-```
-
-## Troubleshooting
-
-| Masalah | Solusi |
-|---|---|
-| Watcher tidak push | Cek jendela PowerShell masih terbuka; cek koneksi internet |
-| Teman lihat versi lama | Tunggu maksimal 60 detik, atau refresh halaman |
-| GitHub Pages 404 | Aktifkan di Settings → Pages → Source: GitHub Actions |
-| File tidak terbuka | Pastikan file `.figcraft` ada di folder `projects/` repo |
+Editor FigCraft bisa join sesi live melalui tombol Share jika kamu edit di desktop app. Build web di situs ini statis — file `.figcraft` diperbarui dengan push ke repo / watcher.

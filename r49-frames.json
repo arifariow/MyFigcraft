@@ -1,0 +1,506 @@
+[
+  {
+    "id": "3",
+    "name": "1 · Portal Utama",
+    "slug": "1-portal-utama",
+    "width": 1440,
+    "height": 900,
+    "children": 2,
+    "file": "1-portal-utama.webp"
+  },
+  {
+    "id": "147",
+    "name": "2 · Form Permintaan",
+    "slug": "2-form-permintaan",
+    "width": 1440,
+    "height": 980,
+    "children": 2,
+    "file": "2-form-permintaan.webp"
+  },
+  {
+    "id": "4294967297",
+    "name": "Form Permintaan 1",
+    "slug": "form-permintaan-1",
+    "width": 1440,
+    "height": 1434,
+    "children": 2,
+    "file": "form-permintaan-1.webp"
+  },
+  {
+    "id": "295",
+    "name": "9 · Form · Validasi",
+    "slug": "9-form-validasi",
+    "width": 1440,
+    "height": 1006,
+    "children": 2,
+    "file": "9-form-validasi.webp"
+  },
+  {
+    "id": "441",
+    "name": "9c · Form · Validasi lanjutan 2",
+    "slug": "9c-form-validasi-lanjutan-2",
+    "width": 1440,
+    "height": 960,
+    "children": 2,
+    "file": "9c-form-validasi-lanjutan-2.webp"
+  },
+  {
+    "id": "584",
+    "name": "9b · Form · Validasi lanjutan",
+    "slug": "9b-form-validasi-lanjutan",
+    "width": 1440,
+    "height": 960,
+    "children": 2,
+    "file": "9b-form-validasi-lanjutan.webp"
+  },
+  {
+    "id": "727",
+    "name": "3 · Konfirmasi Tiket",
+    "slug": "3-konfirmasi-tiket",
+    "width": 1440,
+    "height": 900,
+    "children": 2,
+    "file": "3-konfirmasi-tiket.webp"
+  },
+  {
+    "id": "796",
+    "name": "4 · Papan PIC & Duty Officer",
+    "slug": "4-papan-pic-duty-officer",
+    "width": 1440,
+    "height": 900,
+    "children": 2,
+    "file": "4-papan-pic-duty-officer.webp"
+  },
+  {
+    "id": "969",
+    "name": "5 · FAQ & Self-Service",
+    "slug": "5-faq-self-service",
+    "width": 1440,
+    "height": 900,
+    "children": 2,
+    "file": "5-faq-self-service.webp"
+  },
+  {
+    "id": "1105",
+    "name": "5d · FAQ & Self-Service · hal. 4",
+    "slug": "5d-faq-self-service-hal-4",
+    "width": 1440,
+    "height": 900,
+    "children": 2,
+    "file": "5d-faq-self-service-hal-4.webp"
+  },
+  {
+    "id": "1241",
+    "name": "5c · FAQ & Self-Service · hal. 3",
+    "slug": "5c-faq-self-service-hal-3",
+    "width": 1440,
+    "height": 900,
+    "children": 2,
+    "file": "5c-faq-self-service-hal-3.webp"
+  },
+  {
+    "id": "1377",
+    "name": "5b · FAQ & Self-Service · hal. 2",
+    "slug": "5b-faq-self-service-hal-2",
+    "width": 1440,
+    "height": 900,
+    "children": 2,
+    "file": "5b-faq-self-service-hal-2.webp"
+  },
+  {
+    "id": "1513",
+    "name": "6 · Tracker Status",
+    "slug": "6-tracker-status",
+    "width": 1440,
+    "height": 900,
+    "children": 2,
+    "file": "6-tracker-status.webp"
+  },
+  {
+    "id": "1696",
+    "name": "6b · Tracker · tampilan publik",
+    "slug": "6b-tracker-tampilan-publik",
+    "width": 1440,
+    "height": 900,
+    "children": 2,
+    "file": "6b-tracker-tampilan-publik.webp"
+  },
+  {
+    "id": "1877",
+    "name": "7 · Detail Tiket",
+    "slug": "7-detail-tiket",
+    "width": 1440,
+    "height": 900,
+    "children": 2,
+    "file": "7-detail-tiket.webp"
+  },
+  {
+    "id": "2036",
+    "name": "7b · Detail Tiket · Urgensi Mendesak",
+    "slug": "7b-detail-tiket-urgensi-mendesak",
+    "width": 1440,
+    "height": 900,
+    "children": 2,
+    "file": "7b-detail-tiket-urgensi-mendesak.webp"
+  },
+  {
+    "id": "2198",
+    "name": "8 · Artikel FAQ",
+    "slug": "8-artikel-faq",
+    "width": 1440,
+    "height": 900,
+    "children": 2,
+    "file": "8-artikel-faq.webp"
+  },
+  {
+    "id": "2276",
+    "name": "Overlay · Minta info tambahan",
+    "slug": "overlay-minta-info-tambahan",
+    "width": 640,
+    "height": 432,
+    "children": 5,
+    "file": "overlay-minta-info-tambahan.webp"
+  },
+  {
+    "id": "2289",
+    "name": "Overlay · Tandai selesai",
+    "slug": "overlay-tandai-selesai",
+    "width": 560,
+    "height": 308,
+    "children": 3,
+    "file": "overlay-tandai-selesai.webp"
+  },
+  {
+    "id": "2299",
+    "name": "10 · Empty state · Riwayat tiket",
+    "slug": "10-empty-state-riwayat-tiket",
+    "width": 1440,
+    "height": 900,
+    "children": 2,
+    "file": "10-empty-state-riwayat-tiket.webp"
+  },
+  {
+    "id": "2340",
+    "name": "Overlay · Konfirmasi kirim",
+    "slug": "overlay-konfirmasi-kirim",
+    "width": 640,
+    "height": 800,
+    "children": 5,
+    "file": "overlay-konfirmasi-kirim.webp"
+  },
+  {
+    "id": "2353",
+    "name": "Overlay · Mengirim",
+    "slug": "overlay-mengirim",
+    "width": 560,
+    "height": 436,
+    "children": 4,
+    "file": "overlay-mengirim.webp"
+  },
+  {
+    "id": "2361",
+    "name": "Overlay · Permintaan terkirim",
+    "slug": "overlay-permintaan-terkirim",
+    "width": 560,
+    "height": 732,
+    "children": 5,
+    "file": "overlay-permintaan-terkirim.webp"
+  },
+  {
+    "id": "2374",
+    "name": "Overlay · Tukar shift diajukan",
+    "slug": "overlay-tukar-shift-diajukan",
+    "width": 560,
+    "height": 732,
+    "children": 5,
+    "file": "overlay-tukar-shift-diajukan.webp"
+  },
+  {
+    "id": "2387",
+    "name": "Overlay · Gagal mengirim",
+    "slug": "overlay-gagal-mengirim",
+    "width": 560,
+    "height": 620,
+    "children": 5,
+    "file": "overlay-gagal-mengirim.webp"
+  },
+  {
+    "id": "2398",
+    "name": "Overlay · Tukar shift",
+    "slug": "overlay-tukar-shift",
+    "width": 560,
+    "height": 1172,
+    "children": 8,
+    "file": "overlay-tukar-shift.webp"
+  },
+  {
+    "id": "2421",
+    "name": "Overlay · Tolak tiket",
+    "slug": "overlay-tolak-tiket",
+    "width": 640,
+    "height": 780,
+    "children": 5,
+    "file": "overlay-tolak-tiket.webp"
+  },
+  {
+    "id": "2434",
+    "name": "Overlay · Turunkan urgensi",
+    "slug": "overlay-turunkan-urgensi",
+    "width": 560,
+    "height": 1056,
+    "children": 6,
+    "file": "overlay-turunkan-urgensi.webp"
+  },
+  {
+    "id": "2455",
+    "name": "Overlay · Tooltip SLA",
+    "slug": "overlay-tooltip-sla",
+    "width": 320,
+    "height": 204,
+    "children": 2,
+    "file": "overlay-tooltip-sla.webp"
+  },
+  {
+    "id": "2458",
+    "name": "Overlay · Draft tersimpan",
+    "slug": "overlay-draft-tersimpan",
+    "width": 360,
+    "height": 64,
+    "children": 2,
+    "file": "overlay-draft-tersimpan.webp"
+  },
+  {
+    "id": "2462",
+    "name": "Overlay · ID disalin",
+    "slug": "overlay-id-disalin",
+    "width": 360,
+    "height": 64,
+    "children": 2,
+    "file": "overlay-id-disalin.webp"
+  },
+  {
+    "id": "2466",
+    "name": "Overlay · Duty Senin",
+    "slug": "overlay-duty-senin",
+    "width": 360,
+    "height": 272,
+    "children": 4,
+    "file": "overlay-duty-senin.webp"
+  },
+  {
+    "id": "2471",
+    "name": "Overlay · Duty Selasa",
+    "slug": "overlay-duty-selasa",
+    "width": 360,
+    "height": 272,
+    "children": 4,
+    "file": "overlay-duty-selasa.webp"
+  },
+  {
+    "id": "2476",
+    "name": "Overlay · Duty Rabu",
+    "slug": "overlay-duty-rabu",
+    "width": 360,
+    "height": 272,
+    "children": 4,
+    "file": "overlay-duty-rabu.webp"
+  },
+  {
+    "id": "2481",
+    "name": "Overlay · Duty Kamis",
+    "slug": "overlay-duty-kamis",
+    "width": 360,
+    "height": 272,
+    "children": 4,
+    "file": "overlay-duty-kamis.webp"
+  },
+  {
+    "id": "2486",
+    "name": "Overlay · Duty Jumat",
+    "slug": "overlay-duty-jumat",
+    "width": 360,
+    "height": 272,
+    "children": 4,
+    "file": "overlay-duty-jumat.webp"
+  },
+  {
+    "id": "2491",
+    "name": "Overlay · Konfirmasi (generik)",
+    "slug": "overlay-konfirmasi-generik",
+    "width": 560,
+    "height": 468,
+    "children": 4,
+    "file": "overlay-konfirmasi-generik.webp"
+  },
+  {
+    "id": "2501",
+    "name": "Overlay · Sukses (generik)",
+    "slug": "overlay-sukses-generik",
+    "width": 560,
+    "height": 714,
+    "children": 4,
+    "file": "overlay-sukses-generik.webp"
+  },
+  {
+    "id": "2510",
+    "name": "Overlay · Gagal (generik)",
+    "slug": "overlay-gagal-generik",
+    "width": 560,
+    "height": 714,
+    "children": 4,
+    "file": "overlay-gagal-generik.webp"
+  },
+  {
+    "id": "2522",
+    "name": "Overlay · Info (generik)",
+    "slug": "overlay-info-generik",
+    "width": 560,
+    "height": 502,
+    "children": 4,
+    "file": "overlay-info-generik.webp"
+  },
+  {
+    "id": "2530",
+    "name": "State · Portal Utama",
+    "slug": "state-portal-utama",
+    "width": 560,
+    "height": 3154,
+    "children": 5,
+    "file": "state-portal-utama.webp"
+  },
+  {
+    "id": "2562",
+    "name": "11 · Koordinator · Dashboard",
+    "slug": "11-koordinator-dashboard",
+    "width": 1440,
+    "height": 902,
+    "children": 2,
+    "file": "11-koordinator-dashboard.webp"
+  },
+  {
+    "id": "2695",
+    "name": "12 · Koordinator · Semua tiket",
+    "slug": "12-koordinator-semua-tiket",
+    "width": 1440,
+    "height": 902,
+    "children": 2,
+    "file": "12-koordinator-semua-tiket.webp"
+  },
+  {
+    "id": "2859",
+    "name": "13 · Koordinator · Kelola PIC & shift",
+    "slug": "13-koordinator-kelola-pic-shift",
+    "width": 1440,
+    "height": 902,
+    "children": 2,
+    "file": "13-koordinator-kelola-pic-shift.webp"
+  },
+  {
+    "id": "2979",
+    "name": "14 · Koordinator · Statistik SLA",
+    "slug": "14-koordinator-statistik-sla",
+    "width": 1440,
+    "height": 902,
+    "children": 2,
+    "file": "14-koordinator-statistik-sla.webp"
+  },
+  {
+    "id": "3089",
+    "name": "15 · Peta Struktur Situs & Tujuan Tombol",
+    "slug": "15-peta-struktur-situs-tujuan-tombol",
+    "width": 1440,
+    "height": 900,
+    "children": 64,
+    "file": "15-peta-struktur-situs-tujuan-tombol.webp"
+  },
+  {
+    "id": "3189",
+    "name": "16 · Ruang kerja PIC",
+    "slug": "16-ruang-kerja-pic",
+    "width": 1440,
+    "height": 902,
+    "children": 2,
+    "file": "16-ruang-kerja-pic.webp"
+  },
+  {
+    "id": "3310",
+    "name": "17 · Pusat notifikasi & riwayat",
+    "slug": "17-pusat-notifikasi-riwayat",
+    "width": 1440,
+    "height": 902,
+    "children": 2,
+    "file": "17-pusat-notifikasi-riwayat.webp"
+  },
+  {
+    "id": "3417",
+    "name": "18 · Detail · Lampiran & komentar",
+    "slug": "18-detail-lampiran-komentar",
+    "width": 1440,
+    "height": 902,
+    "children": 2,
+    "file": "18-detail-lampiran-komentar.webp"
+  },
+  {
+    "id": "3511",
+    "name": "19 · Pencarian global & filter lanjutan",
+    "slug": "19-pencarian-global-filter-lanjutan",
+    "width": 1440,
+    "height": 902,
+    "children": 2,
+    "file": "19-pencarian-global-filter-lanjutan.webp"
+  },
+  {
+    "id": "3646",
+    "name": "20 · Work Tree UI/UX",
+    "slug": "20-work-tree-ui-ux",
+    "width": 3440,
+    "height": 2100,
+    "children": 38,
+    "file": "20-work-tree-ui-ux.webp"
+  },
+  {
+    "id": "3739",
+    "name": "21 · Pustaka state & komponen",
+    "slug": "21-pustaka-state-komponen",
+    "width": 1440,
+    "height": 900,
+    "children": 2,
+    "file": "21-pustaka-state-komponen.webp"
+  },
+  {
+    "id": "4294967445",
+    "name": "Form Permintaan 2",
+    "slug": "form-permintaan-2",
+    "width": 1440,
+    "height": 780,
+    "children": 2,
+    "file": "form-permintaan-2.webp"
+  },
+  {
+    "id": "4294967616",
+    "name": "Sheet · Pilih jenis permintaan",
+    "slug": "sheet-pilih-jenis-permintaan",
+    "width": 520,
+    "height": 594,
+    "children": 9,
+    "file": "sheet-pilih-jenis-permintaan.webp"
+  },
+  {
+    "id": "4294967788",
+    "name": "Form Permintaan 3",
+    "slug": "form-permintaan-3",
+    "width": 1440,
+    "height": 618,
+    "children": 3,
+    "file": "form-permintaan-3.webp"
+  },
+  {
+    "id": "4294967854",
+    "name": "Sheet · Pilih divisi",
+    "slug": "sheet-pilih-divisi",
+    "width": 520,
+    "height": 594,
+    "children": 9,
+    "file": "sheet-pilih-divisi.webp"
+  }
+]

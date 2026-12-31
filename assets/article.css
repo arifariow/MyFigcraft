@@ -1,0 +1,37 @@
+/* Article page styles for cloned FigCraft guides */
+.article-shell { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
+.breadcrumb { font-size: 13.5px; color: var(--muted-foreground); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 20px; }
+.breadcrumb a { color: var(--muted-foreground); }
+.breadcrumb a:hover { color: var(--foreground); }
+.article-head { margin-bottom: 24px; }
+.article-head h1 { font-size: clamp(28px, 4.2vw, 42px); line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; margin-top: 8px; text-wrap: balance; }
+.article-lead { color: var(--muted-foreground); font-size: 18px; line-height: 1.65; margin-top: 12px; }
+.article-meta { color: var(--muted-foreground); font-size: 13.5px; margin-top: 14px; display: flex; gap: 14px; flex-wrap: wrap; }
+.article-body { font-size: 16px; line-height: 1.75; color: color-mix(in srgb, var(--foreground) 90%, transparent); }
+.article-body > * + * { margin-top: 14px; }
+.article-body h2 { font-size: clamp(21px, 2.4vw, 26px); font-weight: 600; letter-spacing: -0.02em; margin-top: 34px; scroll-margin-top: 72px; }
+.article-body h3 { font-size: 18px; font-weight: 600; margin-top: 24px; }
+.article-body p { line-height: 1.75; }
+.article-body a { color: var(--brand-ink); text-decoration: underline; text-underline-offset: 3px; }
+.article-body strong { font-weight: 600; color: var(--foreground); }
+.article-body ul, .article-body ol { padding-left: 22px; display: grid; gap: 6px; margin: 12px 0; }
+.article-body ul { list-style: disc; }
+.article-body ol { list-style: decimal; }
+.article-body li { line-height: 1.7; }
+.article-body code { background: color-mix(in srgb, var(--muted) 75%, transparent); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; font-size: 0.9em; }
+.article-body pre { background: #141414; color: #e5e5e5; border: 1px solid #3d3d3d; border-radius: 12px; padding: 16px 18px; overflow-x: auto; font-size: 13px; line-height: 1.7; margin: 18px 0; }
+.article-body pre code { background: transparent; border: 0; padding: 0; color: inherit; font-size: inherit; }
+.article-body aside { border: 1px solid color-mix(in srgb, var(--brand) 28%, var(--border)); background: color-mix(in srgb, var(--brand) 6%, transparent); border-radius: 14px; padding: 18px 20px; margin: 20px 0; }
+.article-body aside > p:first-child { margin-top: 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.article-body aside ul { margin: 8px 0 0; }
+.article-body figure { margin: 24px 0; }
+.article-body figure img { width: 100%; border-radius: 14px; border: 1px solid var(--border); }
+.article-body figcaption { color: var(--muted-foreground); font-size: 13px; margin-top: 8px; text-align: center; }
+.article-body table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14.5px; display: block; overflow-x: auto; }
+.article-body table th, .article-body table td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; vertical-align: top; }
+.article-body table thead th { background: color-mix(in srgb, var(--muted) 70%, transparent); font-weight: 600; }
+.article-body details { border: 1px solid var(--border); background: var(--card); border-radius: 12px; padding: 14px 18px; margin: 10px 0; }
+.article-body details summary { cursor: pointer; font-weight: 600; }
+.article-body details[open] summary { margin-bottom: 8px; }
+.article-body img { max-width: 100%; border-radius: 12px; }
+.article-body svg { display: inline-block; vertical-align: middle; max-width: 100%; }
