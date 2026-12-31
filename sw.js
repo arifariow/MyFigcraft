@@ -1,9 +1,9 @@
 // Minimal service worker: cache app shell + FigCraft WASM assets for offline after first load.
 const CACHE = "myfigcraft-v1";
 const CORE = [
-  "./", "./index.html", "./run.html", "./player.html", "./frames.html", "./files.html", "./templates.html", "./guides.html",
-  "./assets/site.css", "./assets/site.js", "./assets/studio.css", "./assets/studio.js", "./assets/logo.svg",
-  "./assets/commands.json", "./flows.json", "./r49-frames.json", "./files.json",
+  "./", "./index.html", "./home.html", "./board.html", "./run.html", "./player.html", "./frames.html", "./files.html", "./templates.html", "./guides.html",
+  "./assets/site.css", "./assets/site.js", "./assets/studio.css", "./assets/board.js", "./assets/logo.svg",
+  "./assets/commands.json", "./flows.json", "./r49-frames.json", "./assets/r49-hotspots.json", "./files.json",
   "./editor/index.html", "./editor/figcraft-web-46858eec654a3805.js",
   "./editor/figcraft-web-7c2672a1fabf0e32_bg.wasm.bin"
 ];

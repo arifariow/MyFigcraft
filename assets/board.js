@@ -1,0 +1,381 @@
+// PAIISOL Board Online — renders the 73 r49 frames as images with interactive hotspots from
+// the real FigCraft prototype interactions. Works in any browser, no WebGPU/WASM needed.
+(function () {
+  var stage = document.getElementById("stage");
+  var viewport = document.getElementById("viewport");
+  var frameBox = document.getElementById("frame-box");
+  var frameImg = document.getElementById("frame-img");
+  var statusEl = document.getElementById("board-status");
+  var loadingEl = document.getElementById("loading");
+  var loadingText = document.getElementById("loading-text");
+  var overlayBack = document.getElementById("overlay-back");
+  var overlayBox = document.getElementById("overlay-box");
+  var overlayImg = document.getElementById("overlay-img");
+  var flowSel = document.getElementById("flow-select");
+  var zoomLabel = document.getElementById("zoom-label");
+  var toastEl = document.getElementById("board-toast");
+  var btnEdit = document.getElementById("btn-edit");
+
+  var FRAMES = {};      // id -> meta
+  var FRAME_LIST = [];
+  var HOTSPOTS = {};
+  var FLOWS = [];
+  var overlayStack = []; // [{id, hotspots}]
+
+  var currentId = null;
+  var view = { scale: 1, tx: 0, ty: 0 };
+  var history = [];
+  var toastTimer = null;
+
+  // ---------- Utilities ----------
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
+  }
+  function setLoading(on, text) {
+    if (!loadingEl) return;
+    loadingEl.classList.toggle("hidden", !on);
+    if (text && loadingText) loadingText.textContent = text;
+  }
+  function frameFile(f) {
+    // prefer HD 1x frames when available
+    return "./assets/frames-hd/" + encodeURIComponent(f.file);
+  }
+  function frameSrc(f) {
+    return "./assets/frames-hd/" + encodeURIComponent(f.file);
+  }
+  function findFrame(id) { return FRAMES[String(id)] || null; }
+  function status(text) { if (statusEl) statusEl.textContent = text; }
+
+  // ---------- Data loading ----------
+  function loadAll() {
+    return Promise.all([
+      fetch("./r49-frames.json", { cache: "no-store" }).then(function (r) { return r.json(); }),
+      fetch("./assets/r49-hotspots.json", { cache: "no-store" }).then(function (r) { return r.json(); }).catch(function () { return {}; }),
+      fetch("./flows.json", { cache: "no-store" }).then(function (r) { return r.json(); }).catch(function () { return []; })
+    ]).then(function (res) {
+      var frames = res[0] || [];
+      HOTSPOTS = res[1] || {};
+      FLOWS = res[2] || [];
+      FRAMES = {};
+      FRAME_LIST = [];
+      for (var i = 0; i < frames.length; i++) {
+        FRAMES[String(frames[i].id)] = frames[i];
+        FRAME_LIST.push(frames[i]);
+      }
+      buildFlowSelect();
+    });
+  }
+
+  function buildFlowSelect() {
+    var opt0 = document.createElement("option");
+    opt0.value = ""; opt0.textContent = "— Pilih flow (" + FLOWS.length + ") —";
+    flowSel.appendChild(opt0);
+    FLOWS.forEach(function (f) {
+      var o = document.createElement("option");
+      o.value = String(f.start);
+      o.textContent = f.name + " (" + f.frameName + ")";
+      flowSel.appendChild(o);
+    });
+    flowSel.addEventListener("change", function () {
+      if (flowSel.value) navigateTo(flowSel.value, true);
+    });
+  }
+
+  // ---------- Rendering main frame ----------
+  function renderFrame(id, opts) {
+    var f = findFrame(id);
+    if (!f) { toast("Frame " + id + " tidak ditemukan"); return; }
+    opts = opts || {};
+    if (!opts.noHistory && currentId && String(currentId) !== String(id)) {
+      history.push({ id: currentId, view: { scale: view.scale, tx: view.tx, ty: view.ty } });
+      if (history.length > 80) history.shift();
+    }
+    currentId = String(id);
+    closeAllOverlays();
+    status(f.name + " · " + f.width + "×" + f.height + " · " + (f.page || ""));
+
+    frameBox.style.width = f.width + "px";
+    frameBox.style.height = f.height + "px";
+    frameImg.onerror = function () {
+      // fallback to 0.5x frames if HD missing
+      if (frameImg.src.indexOf("frames-hd") !== -1) frameImg.src = "./assets/frames/" + encodeURIComponent(f.file);
+    };
+    frameImg.src = frameSrc(f);
+
+    // clear old hotspots
+    frameBox.querySelectorAll(".hotspot").forEach(function (el) { el.remove(); });
+
+    var hs = HOTSPOTS[currentId] || [];
+    hs.forEach(function (h) {
+      var el = document.createElement("div");
+      el.className = "hotspot";
+      el.style.left = h.x + "px";
+      el.style.top = h.y + "px";
+      el.style.width = h.w + "px";
+      el.style.height = h.h + "px";
+      el.title = h.name || "hotspot";
+      var lbl = document.createElement("span");
+      lbl.className = "hotspot-label";
+      lbl.textContent = (h.name || "") + " → " + h.acts.map(function (a) { return a.type === "closeOverlay" ? "tutup" : a.type; }).join(", ");
+      el.appendChild(lbl);
+      el.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        runHotspot(h);
+      });
+      frameBox.appendChild(el);
+    });
+
+    // Update edit link
+    if (btnEdit) btnEdit.href = "./run.html?file=" + encodeURIComponent("projects/PAIISOL-Service-Hub-r49.figcraft");
+    // Fit on resize / new frame init
+    if (opts.fit) fitToStage();
+  }
+
+  function runHotspot(h) {
+    var acts = h.acts || [];
+    var didNav = false;
+    for (var i = 0; i < acts.length; i++) {
+      var a = acts[i];
+      if (a.type === "closeOverlay") {
+        closeTopOverlay();
+        continue;
+      }
+      if (a.type === "openOverlay" || a.type === "swapOverlay") {
+        if (a.type === "swapOverlay") closeAllOverlays();
+        openOverlay(String(a.dest));
+        // if also has navigate action later, process it
+        continue;
+      }
+      if (a.type === "navigate" && !didNav) {
+        // Close overlays when navigating to a full screen (not small overlay)
+        var dest = findFrame(a.dest);
+        if (dest && dest.width >= 1000) closeAllOverlays();
+        renderFrame(String(a.dest), { fit: false });
+        didNav = true;
+      }
+    }
+  }
+
+  // ---------- Overlays ----------
+  function openOverlay(id) {
+    var f = findFrame(id);
+    if (!f) return;
+    var entry = { id: String(id), hotspots: HOTSPOTS[String(id)] || [] };
+    overlayStack.push(entry);
+    renderOverlayTop();
+  }
+  function closeTopOverlay() {
+    overlayStack.pop();
+    renderOverlayTop();
+  }
+  function closeAllOverlays() {
+    overlayStack = [];
+    renderOverlayTop();
+  }
+  function renderOverlayTop() {
+    if (!overlayStack.length) {
+      overlayBack.classList.remove("open");
+      overlayBox.querySelectorAll(".hotspot").forEach(function (el) { el.remove(); });
+      return;
+    }
+    var top = overlayStack[overlayStack.length - 1];
+    var f = findFrame(top.id);
+    if (!f) { overlayStack.pop(); renderOverlayTop(); return; }
+    overlayBack.classList.add("open");
+    overlayBox.style.width = f.width + "px";
+    overlayBox.style.height = f.height + "px";
+    // Fit the overlay inside the viewport while keeping hotspot coordinates aligned with the frame
+    var maxW = Math.min(window.innerWidth * 0.92, 1040);
+    var maxH = window.innerHeight * 0.86;
+    var s = Math.min(1, maxW / f.width, maxH / f.height);
+    overlayBox.style.transform = "scale(" + s.toFixed(4) + ")";
+    overlayImg.src = "./assets/frames-hd/" + encodeURIComponent(f.file);
+    overlayImg.onerror = function () { overlayImg.src = "./assets/frames/" + encodeURIComponent(f.file); };
+    overlayBox.querySelectorAll(".hotspot").forEach(function (el) { el.remove(); });
+    top.hotspots.forEach(function (h) {
+      var el = document.createElement("div");
+      el.className = "hotspot";
+      el.style.left = h.x + "px"; el.style.top = h.y + "px";
+      el.style.width = h.w + "px"; el.style.height = h.h + "px";
+      el.title = h.name || "hotspot";
+      el.addEventListener("click", function (ev) { ev.stopPropagation(); runHotspot(h); });
+      overlayBox.appendChild(el);
+    });
+  }
+  if (overlayBack) overlayBack.addEventListener("click", function (ev) {
+    if (ev.target === overlayBack) closeAllOverlays();
+  });
+  document.getElementById("overlay-close").addEventListener("click", closeAllOverlays);
+
+  // ---------- Pan & Zoom ----------
+  function applyView() {
+    viewport.style.transform = "translate(" + view.tx + "px," + view.ty + "px) scale(" + view.scale + ")";
+    zoomLabel.textContent = Math.round(view.scale * 100) + "%";
+  }
+  function fitToStage() {
+    var f = findFrame(currentId);
+    if (!f) return;
+    var rect = stage.getBoundingClientRect();
+    var pad = 24;
+    var s = Math.min((rect.width - pad * 2) / f.width, (rect.height - pad * 2) / f.height, 1);
+    view.scale = s;
+    view.tx = (rect.width - f.width * s) / 2;
+    view.ty = (rect.height - f.height * s) / 2;
+    applyView();
+  }
+  function zoomAt(factor, cx, cy) {
+    var rect = stage.getBoundingClientRect();
+    if (cx === undefined) { cx = rect.width / 2; cy = rect.height / 2; }
+    var ns = Math.max(0.05, Math.min(4, view.scale * factor));
+    var k = ns / view.scale;
+    view.tx = cx - (cx - view.tx) * k;
+    view.ty = cy - (cy - view.ty) * k;
+    view.scale = ns;
+    applyView();
+  }
+
+  stage.addEventListener("wheel", function (ev) {
+    ev.preventDefault();
+    if (ev.ctrlKey || ev.metaKey) {
+      var rect = stage.getBoundingClientRect();
+      zoomAt(ev.deltaY < 0 ? 1.12 : 0.89, ev.clientX - rect.left, ev.clientY - rect.top);
+    } else {
+      view.tx -= ev.deltaX;
+      view.ty -= ev.deltaY;
+      applyView();
+    }
+  }, { passive: false });
+
+  var panning = false, panStart = null;
+  stage.addEventListener("pointerdown", function (ev) {
+    if (ev.target.closest(".hotspot") || ev.target.closest(".board-overlay-box") || ev.target.closest("button")) return;
+    panning = true; panStart = { x: ev.clientX, y: ev.clientY, tx: view.tx, ty: view.ty };
+    stage.classList.add("panning");
+    stage.setPointerCapture(ev.pointerId);
+  });
+  stage.addEventListener("pointermove", function (ev) {
+    if (!panning) return;
+    view.tx = panStart.tx + (ev.clientX - panStart.x);
+    view.ty = panStart.ty + (ev.clientY - panStart.y);
+    applyView();
+  });
+  stage.addEventListener("pointerup", function () { panning = false; stage.classList.remove("panning"); });
+  stage.addEventListener("pointercancel", function () { panning = false; stage.classList.remove("panning"); });
+
+  document.getElementById("btn-zin").addEventListener("click", function () { zoomAt(1.2); });
+  document.getElementById("btn-zout").addEventListener("click", function () { zoomAt(0.83); });
+  document.getElementById("btn-fit").addEventListener("click", fitToStage);
+
+  // ---------- Navigation ----------
+  function navigateTo(id, recordHist) {
+    renderFrame(String(id), { fit: true });
+  }
+  document.getElementById("btn-back").addEventListener("click", function () {
+    if (overlayStack.length) { closeAllOverlays(); return; }
+    if (!history.length) { toast("Tidak ada riwayat"); return; }
+    var prev = history.pop();
+    renderFrame(prev.id, { noHistory: true, fit: false });
+    view = prev.view; applyView();
+  });
+  document.getElementById("btn-overview").addEventListener("click", function () {
+    location.href = "./frames.html";
+  });
+  document.getElementById("btn-fullscreen").addEventListener("click", function () {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function () {});
+  });
+  var hintsBtn = document.getElementById("btn-hints");
+  hintsBtn.addEventListener("click", function () {
+    var on = stage.classList.toggle("show-hotspots");
+    hintsBtn.classList.toggle("active", on);
+  });
+
+  // ---------- Frame picker ----------
+  var pickerBack = document.getElementById("picker-back");
+  var pickerInput = document.getElementById("picker-input");
+  var pickerList = document.getElementById("picker-list");
+  function renderPicker() {
+    var q = (pickerInput.value || "").toLowerCase().trim();
+    var list = FRAME_LIST.filter(function (f) {
+      if (!q) return true;
+      return f.name.toLowerCase().indexOf(q) !== -1 || String(f.id).indexOf(q) !== -1;
+    }).slice(0, 80);
+    pickerList.innerHTML = list.map(function (f) {
+      return '<div class="picker-item" data-id="' + f.id + '"><div>' + f.name + '</div><span>' + f.width + '×' + f.height + ' · ' + (f.page || '') + '</span></div>';
+    }).join("") || '<div style="padding:16px;color:#9ca3af">Tidak ada frame cocok</div>';
+  }
+  function openPicker() {
+    pickerBack.classList.add("open");
+    pickerInput.value = "";
+    renderPicker();
+    setTimeout(function () { pickerInput.focus(); }, 20);
+  }
+  function closePicker() { pickerBack.classList.remove("open"); }
+  document.getElementById("btn-picker").addEventListener("click", openPicker);
+  document.getElementById("picker-close").addEventListener("click", closePicker);
+  pickerBack.addEventListener("click", function (ev) { if (ev.target === pickerBack) closePicker(); });
+  pickerInput.addEventListener("input", renderPicker);
+  pickerList.addEventListener("click", function (ev) {
+    var item = ev.target.closest(".picker-item"); if (!item) return;
+    var id = item.getAttribute("data-id");
+    closePicker();
+    renderFrame(id, { fit: true });
+  });
+
+  // ---------- Keyboard ----------
+  document.addEventListener("keydown", function (ev) {
+    if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) {
+      if (ev.key === "Escape") closePicker();
+      return;
+    }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") { ev.preventDefault(); openPicker(); return; }
+    if (ev.key === "Escape") {
+      if (pickerBack.classList.contains("open")) { closePicker(); return; }
+      if (overlayStack.length) { closeAllOverlays(); return; }
+      return;
+    }
+    if (ev.key === "ArrowRight" || ev.key === " " || ev.key === "n" || ev.key === "N") {
+      ev.preventDefault(); stepFrame(1); return;
+    }
+    if (ev.key === "ArrowLeft") { ev.preventDefault(); stepFrame(-1); return; }
+    if (ev.key === "r" || ev.key === "R") { ev.preventDefault(); fitToStage(); return; }
+    if (ev.key === "+" || ev.key === "=") { zoomAt(1.2); return; }
+    if (ev.key === "-") { zoomAt(0.83); return; }
+    if (ev.key === "h" || ev.key === "H") { hintsBtn.click(); return; }
+  });
+  function stepFrame(delta) {
+    var idx = -1;
+    for (var i = 0; i < FRAME_LIST.length; i++) { if (String(FRAME_LIST[i].id) === String(currentId)) { idx = i; break; } }
+    if (idx < 0) return;
+    var t = Math.max(0, Math.min(FRAME_LIST.length - 1, idx + delta));
+    renderFrame(String(FRAME_LIST[t].id), { fit: true });
+  }
+
+  // ---------- Init ----------
+  setLoading(true, "Memuat data board r49…");
+  loadAll().then(function () {
+    setLoading(false);
+    var params = new URLSearchParams(location.search);
+    var initial = params.get("start") || params.get("frame") || "";
+    if (!initial) {
+      // default: first flow start else Portal Utama (3)
+      initial = (FLOWS[0] && FLOWS[0].start) ? String(FLOWS[0].start) : "3";
+    }
+    renderFrame(initial, { fit: true, noHistory: true });
+    if (flowSel) {
+      var matched = false;
+      for (var i = 0; i < flowSel.options.length; i++) {
+        if (flowSel.options[i].value === String(initial)) { flowSel.selectedIndex = i; matched = true; break; }
+      }
+    }
+    window.addEventListener("resize", function () { /* keep current zoom; Fit button to refit */ });
+    toast("Board r49 siap — klik hotspot pada layar untuk navigasi");
+  }).catch(function (e) {
+    setLoading(true, "Gagal memuat board: " + (e && e.message ? e.message : e));
+    toast("Gagal memuat board", true);
+  });
+})();

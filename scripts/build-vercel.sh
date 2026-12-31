@@ -35,7 +35,7 @@ else
 fi
 
 echo "==> Copying site files..."
-for f in index.html run.html player.html viewer.html frames.html files.html templates.html guides.html \
+for f in index.html home.html board.html run.html player.html viewer.html frames.html files.html templates.html guides.html \
          download.html about.html contact.html privacy-policy.html terms-of-service.html disclaimer.html \
          flows.json r49-frames.json files.json logo.svg README.md .nojekyll CNAME manifest.json sw.js; do
   if [ -f "$f" ]; then cp "$f" "$OUT/$f"; fi
