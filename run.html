@@ -71,7 +71,8 @@
         <button class="tool-btn" id="act-zoom-100" type="button">100%</button>
       </div>
       <div class="group">
-        <button class="tool-btn" id="act-save" type="button" title="Simpan (.figcraft) — di-unduh otomatis">💾 Save</button>
+        <button class="tool-btn" id="btn-autosync-toggle" type="button" title="Auto-save + auto-push ke GitHub (Vercel auto-redeploy) — aktif saat berubah">☁ Auto-Sync: OFF</button>
+        <button class="tool-btn" id="act-save" type="button" title="Simpan (.figcraft) — di-unduh otomatis + push jika Auto-Sync ON">💾 Save</button>
         <button class="tool-btn" id="act-export-png" type="button">PNG</button>
         <button class="tool-btn" id="act-export-svg" type="button">SVG</button>
         <button class="tool-btn" id="act-export-pdf" type="button">PDF semua frame</button>
@@ -164,6 +165,20 @@
           <label class="hint" for="paste-html-input">HTML design layers (dari Figma/design app di clipboard)</label>
           <textarea id="paste-html-input" placeholder="Tempel HTML clipboard dari Figma .fig copy"></textarea>
           <div class="paste-row"><button class="tool-btn" id="paste-html-btn" type="button">Tempel sebagai design layers</button></div>
+
+          <hr style="border:0;border-top:1px solid var(--border);margin:8px 0">
+          <p class="hint"><strong>Auto-Sync ke GitHub (Vercel)</strong><br>
+            Butuh endpoint <code>/api/publish</code> (Vercel Edge Function) + env <code>GITHUB_TOKEN</code>.
+            Saat Auto-Sync ON, setiap Save/autosave akan push file ke branch lalu Vercel auto-deploy.</p>
+          <label class="hint" for="publish-secret-input">Secret (opsional, jika PUBLISH_SECRET diset di Vercel)</label>
+          <div class="paste-row">
+            <input type="text" id="publish-secret-input" placeholder="Bearer secret (kosongkan jika endpoint publik)">
+            <button class="tool-btn" id="btn-save-secret" type="button">Simpan secret</button>
+          </div>
+          <div class="paste-row">
+            <button class="tool-btn" id="btn-push-now" type="button">⬆ Push Sekarang ke GitHub</button>
+            <span class="hint" id="sync-info">Status: belum pernah push</span>
+          </div>
         </div>
       </aside>
     </div>

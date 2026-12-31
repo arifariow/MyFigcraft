@@ -65,6 +65,24 @@ Halaman `run.html` memuat editor resmi di iframe `editor/index.html?host=parent&
 Saat editor mengirim `figcraft:ready`, halaman membalas `figcraft:host` lalu mengirim byte file r49 lewat `figcraft:open`.
 Saat pengguna menekan Simpan (Ctrl+S) di editor, editor mengirim `figcraft:save`; halaman mengunduh hasilnya, menyimpan salinan ke IndexedDB browser, dan membalas `figcraft:saved`.
 
+## Deploy ke Vercel + Auto-Sync (Auto-Save → Auto-Push → Vercel Redeploy)
+
+Vercel sudah siap dikonfigurasi lewat [vercel.json](vercel.json) + [scripts/build-vercel.sh](scripts/build-vercel.sh):
+
+1. Import repo `arifariow/MyFigcraft` di Vercel → framework **Other**, build command & output dibaca otomatis dari `vercel.json` (`bash scripts/build-vercel.sh`, output `public`).
+2. Tambah Environment Variables di Vercel Project Settings:
+   - `GITHUB_TOKEN` (**wajib** untuk auto-push) — fine-grained PAT / classic PAT dengan izin `contents: write` pada repo `arifariow/MyFigcraft`.
+   - `GITHUB_REPO` (opsional, default `arifariow/MyFigcraft`)
+   - `GITHUB_BRANCH` (opsional, default `main`)
+   - `PUBLISH_SECRET` (opsional; kalau diset, isi juga di Studio → Paste Hub → field Secret)
+3. Auto-Sync di Studio ([run.html](run.html)):
+   - Klik **☁ Auto-Sync: OFF** → menjadi **ON** (disimpan di `localStorage`).
+   - Saat ON: perubahan di editor (`figcraft:dirty`) memicu autosave (`file.save`) 3 detik setelah edit terakhir; setiap Save (`file.save` / Ctrl+S) mengirim file ke Edge Function `POST /api/publish` → commit ke GitHub → **Vercel otomatis redeploy**.
+   - File contoh resmi (`projects/examples/*`) tidak di-push agar repo tidak berubah.
+   - Ada juga tombol **⬆ Push Sekarang ke GitHub** untuk push manual byte aktif.
+4. Endpoint Vercel: [api/publish.js](api/publish.js) (Edge Function, tanpa dependency) — validasi `projects/*`, commit via GitHub Contents API dengan SHA lama (update/create), balas `{ok, sha, commit}`.
+5. Custom domain `.dev`: tambah di Vercel → Settings → Domains, arahkan DNS (A `76.76.21.21` atau CNAME `cname.vercel-dns.com` untuk www). HTTPS otomatis.
+
 ## Setup GitHub Pages
 
 Workflow `.github/workflows/deploy-figcraft.yml` mengunduh release web FigCraft terbaru ke `site/editor/`, menyalin halaman + `assets/` + `projects/`, lalu deploy ke GitHub Pages saat push ke `main`.

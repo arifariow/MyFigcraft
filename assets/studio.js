@@ -11,6 +11,14 @@
 
   var r49Bytes = null, r49Name = "", lastBlobUrl = null, lastIdbKey = "";
   var fc = null; // window.figcraft proxy from iframe
+  var autoSync = false;
+  var pushTimer = null;
+  var pendingPushBytes = null;
+  var lastPushAt = 0;
+  var SYNC_KEY = "myfigcraft_autosync";
+  var SECRET_KEY = "myfigcraft_publish_secret";
+  var AUTOSAVE_ONLY_ON_SAVE = true;
+  try { autoSync = localStorage.getItem(SYNC_KEY) === "1"; } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
   function setStatus(t) { if (statusEl) statusEl.textContent = t; }
@@ -121,7 +129,11 @@
       else fetchFile(currentFile()).then(sendOpen).catch(function (e) { setStatus("Gagal memuat: " + e.message); });
       return;
     }
-    if (d.type === "figcraft:dirty") { setStatus(d.dirty ? "Ada perubahan belum disimpan" : "Semua perubahan tersimpan"); return; }
+    if (d.type === "figcraft:dirty") {
+      setStatus(d.dirty ? "Ada perubahan belum disimpan" : "Semua perubahan tersimpan");
+      if (d.dirty && autoSync) scheduleAutoSave();
+      return;
+    }
     if (d.type === "figcraft:save") {
       var raw = d.bytes, bytes = null;
       if (raw instanceof ArrayBuffer) bytes = raw;
@@ -132,6 +144,10 @@
       saveToIndexedDb(outName, bytes);
       if (d.id) frame.contentWindow.postMessage({ type: "figcraft:saved", id: d.id }, window.location.origin);
       setStatus(d.export ? "Ekspor siap: " + outName : "Tersimpan: " + outName);
+      if (!d.export && outName.toLowerCase().endsWith(".figcraft")) {
+        if (autoSync) pushToGitHub(outName, bytes);
+        else updateSyncInfo("Auto-Sync OFF — file lokal tersimpan (" + new Date().toLocaleTimeString("id-ID") + ")");
+      }
       return;
     }
     if (d.type === "figcraft:failed") { setStatus("Editor error: " + (d.error || "tidak diketahui")); toast("Editor error: " + (d.error || "?"), true); return; }
@@ -450,6 +466,85 @@
   });
   if (paletteRunBtn) paletteRunBtn.addEventListener("click", runPaletteCmd);
 
+  // ---- Auto-Sync (auto-save + auto-push to GitHub -> Vercel auto-redeploy) ----
+  function updateSyncInfo(text) {
+    var el = $("sync-info"); if (el) el.textContent = "Status: " + text;
+  }
+  function refreshAutoSyncButton() {
+    var b = $("btn-autosync-toggle");
+    if (b) b.textContent = "☁ Auto-Sync: " + (autoSync ? "ON" : "OFF");
+    if (b) b.style.borderColor = autoSync ? "var(--brand)" : "";
+  }
+  function scheduleAutoSave() {
+    // Debounce save when dirty appears: 3 seconds after last edit.
+    if (pushTimer) clearTimeout(pushTimer);
+    pushTimer = setTimeout(function () {
+      pushTimer = null;
+      fc = requireApi(); if (!fc) return;
+      fc.execute("file.save", {}).catch(function (e) {
+        // file.save with no path in host mode should hand over via figcraft:save automatically.
+        updateSyncInfo("Auto-save perlu path/unsupported: " + (e && e.message ? e.message : e));
+      });
+    }, 3000);
+    updateSyncInfo("Perubahan terdeteksi — autosave dalam 3 dtk…");
+  }
+  function arrayBufferToBase64(buf) {
+    var b = new Uint8Array(buf), s = "", chunk = 0x8000;
+    for (var i = 0; i < b.length; i += chunk) s += String.fromCharCode.apply(null, b.subarray(i, i + chunk));
+    return btoa(s);
+  }
+  function getSecret() {
+    try { return localStorage.getItem(SECRET_KEY) || ""; } catch (e) { return ""; }
+  }
+  function setSecret(v) {
+    try { if (v) localStorage.setItem(SECRET_KEY, v); else localStorage.removeItem(SECRET_KEY); } catch (e) {}
+  }
+  function pushToGitHub(fileName, arrayBuffer) {
+    if (!arrayBuffer) return;
+    var relPath = "projects/" + fileName;
+    // If activeFile has subdir (examples), never push examples back — only main PAIISOL files.
+    if (currentFile().indexOf("projects/examples/") === 0) {
+      updateSyncInfo("File contoh resmi tidak di-push");
+      return;
+    }
+    var secret = getSecret();
+    updateSyncInfo("Push ke GitHub: " + relPath + "…");
+    var headers = { "Content-Type": "application/json" };
+    if (secret) headers["Authorization"] = "Bearer " + secret;
+    fetch("/api/publish", {
+      method: "POST",
+      headers: headers,
+      body: JSON.stringify({
+        file: relPath,
+        base64: arrayBufferToBase64(arrayBuffer),
+        message: "Auto-save: update " + fileName + " (" + new Date().toISOString().slice(0, 16).replace("T", " ") + ")"
+      })
+    }).then(function (r) {
+      return r.json().catch(function () { return { ok: false, error: "HTTP " + r.status }; });
+    }).then(function (res) {
+      if (res && res.ok) {
+        lastPushAt = Date.now();
+        updateSyncInfo("" + new Date().toLocaleTimeString("id-ID") + " — pushed " + relPath + " (Vercel deploying…)");
+        toast("Tersimpan ke GitHub ✓ Vercel auto-deploy");
+      } else {
+        var err = (res && res.error) || "gagal";
+        updateSyncInfo("Push gagal: " + err);
+        toast("Auto-push gagal: " + err, true);
+      }
+    }).catch(function (e) {
+      updateSyncInfo("Push gagal (offline / bukan Vercel): " + (e && e.message ? e.message : e));
+      toast("Auto-push tidak tersedia (harus di Vercel)", true);
+    });
+  }
+  function pushCurrentNow() {
+    fc = requireApi(); if (!fc) return;
+    if (r49Bytes && currentFile().indexOf("projects/examples/") !== 0) {
+      pushToGitHub(currentName(), r49Bytes.slice(0));
+    } else {
+      toast("Belum ada byte file aktif", true);
+    }
+  }
+
   // ---- Global keyboard shortcuts (captured when focus is on studio chrome, plus Ctrl+Shift+P anywhere) ----
   document.addEventListener("keydown", function (ev) {
     if (ev.ctrlKey && ev.shiftKey && ev.key.toLowerCase() === "p") { ev.preventDefault(); openPalette(); }
@@ -471,6 +566,32 @@
   bind("btn-open-shortcuts", function () { var m = $("shortcuts"); if (m) m.classList.add("open"); });
   bind("btn-close-shortcuts", closeModals);
   bind("btn-smart-paste", function () { smartPasteFromClipboard(); });
+  bind("btn-autosync-toggle", function () {
+    autoSync = !autoSync;
+    try { localStorage.setItem(SYNC_KEY, autoSync ? "1" : "0"); } catch (e) {}
+    refreshAutoSyncButton();
+    if (autoSync) {
+      updateSyncInfo("ON — setiap Save akan push ke GitHub/Vercel");
+      toast("Auto-Sync ON: Save akan auto-push ke GitHub");
+    } else {
+      updateSyncInfo("OFF");
+      toast("Auto-Sync OFF");
+    }
+  });
+  bind("btn-save-secret", function () {
+    var el = $("publish-secret-input");
+    setSecret(el ? el.value.trim() : "");
+    toast("Secret disimpan di localStorage ✓");
+  });
+  bind("btn-push-now", pushCurrentNow);
+
+  // prefill secret input + refresh sync button
+  (function () {
+    var s = $("publish-secret-input"); if (s) s.value = getSecret();
+    refreshAutoSyncButton();
+    if (autoSync) updateSyncInfo("ON — menunggu perubahan");
+    else updateSyncInfo("OFF");
+  })();
 
   // Toolbar actions with selection
   bind("act-undo", function () { runWithSelection("edit.undo"); });
