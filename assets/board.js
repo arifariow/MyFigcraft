@@ -27,6 +27,27 @@
   var history = [];
   var toastTimer = null;
 
+  // ---- State persistence (localStorage) ----
+  var STORE_KEY = "paiisol_board_state_v1";
+  function saveState() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        frameId: currentId,
+        view: view,
+        overlays: overlayStack.map(function (o) { return o.id; }),
+        history: history.slice(-30)
+      }));
+    } catch (e) {}
+  }
+  function loadState() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { return null; }
+  }
+  var saveTimer = null;
+  function scheduleSaveState() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveState, 250);
+  }
+
   // ---------- Utilities ----------
   function toast(msg) {
     if (!toastEl) return;
@@ -134,6 +155,9 @@
     if (btnEdit) btnEdit.href = "./run.html?file=" + encodeURIComponent("projects/PAIISOL-Service-Hub-r49.figcraft");
     // Fit on resize / new frame init
     if (opts.fit) fitToStage();
+    if (opts.history && Array.isArray(opts.history)) history = opts.history;
+    if (opts.view) { view = opts.view; applyView(); }
+    scheduleSaveState();
   }
 
   function runHotspot(h) {
@@ -168,14 +192,17 @@
     var entry = { id: String(id), hotspots: HOTSPOTS[String(id)] || [] };
     overlayStack.push(entry);
     renderOverlayTop();
+    scheduleSaveState();
   }
   function closeTopOverlay() {
     overlayStack.pop();
     renderOverlayTop();
+    scheduleSaveState();
   }
   function closeAllOverlays() {
     overlayStack = [];
     renderOverlayTop();
+    scheduleSaveState();
   }
   function renderOverlayTop() {
     if (!overlayStack.length) {
@@ -216,6 +243,7 @@
   function applyView() {
     viewport.style.transform = "translate(" + view.tx + "px," + view.ty + "px) scale(" + view.scale + ")";
     zoomLabel.textContent = Math.round(view.scale * 100) + "%";
+    scheduleSaveState();
   }
   function fitToStage() {
     var f = findFrame(currentId);
@@ -279,8 +307,9 @@
     if (overlayStack.length) { closeAllOverlays(); return; }
     if (!history.length) { toast("Tidak ada riwayat"); return; }
     var prev = history.pop();
-    renderFrame(prev.id, { noHistory: true, fit: false });
-    view = prev.view; applyView();
+    currentId = prev.id;
+    renderFrame(prev.id, { noHistory: true, fit: false, view: prev.view });
+    scheduleSaveState();
   });
   document.getElementById("btn-overview").addEventListener("click", function () {
     location.href = "./frames.html";
@@ -367,7 +396,21 @@
       initial = (FLOWS[0] && FLOWS[0].start) ? String(FLOWS[0].start) : "3";
     }
     if (!initial) {
-      // default: first flow start else Portal Utama (3)
+      // restore last state if no explicit param
+      var st = loadState();
+      if (st && st.frameId && FRAMES[String(st.frameId)]) {
+        initial = String(st.frameId);
+        // restore overlays after rendering
+        if (st.overlays && st.overlays.length) {
+          renderFrame(initial, { fit: false, noHistory: true });
+          if (st.view) { view = st.view; applyView(); } else fitToStage();
+          st.overlays.forEach(function (oid) { if (FRAMES[String(oid)]) openOverlay(String(oid)); });
+          history = Array.isArray(st.history) ? st.history : [];
+          toast("Melanjutkan sesi terakhir — " + (FRAMES[initial] || {}).name);
+          return;
+        }
+        if (st.view) { renderFrame(initial, { fit: false, noHistory: true, view: st.view, history: st.history || [] }); return; }
+      }
       initial = (FLOWS[0] && FLOWS[0].start) ? String(FLOWS[0].start) : "3";
     }
     if (!findFrame(initial)) initial = "3";

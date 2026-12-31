@@ -11,10 +11,13 @@
 
   var r49Bytes = null, r49Name = "", lastBlobUrl = null, lastIdbKey = "";
   var fc = null; // window.figcraft proxy from iframe
+  var editorReady = false; // true after figcraft:ready
   var autoSync = false;
   var pushTimer = null;
   var pendingPushBytes = null;
   var lastPushAt = 0;
+  var lastSavedBytes = null, lastSavedName = ""; // latest saved .figcraft bytes available for push
+  var initialFileParam = new URLSearchParams(window.location.search).get("file");
   var SYNC_KEY = "myfigcraft_autosync";
   var SECRET_KEY = "myfigcraft_publish_secret";
   var AUTOSAVE_ONLY_ON_SAVE = true;
@@ -75,13 +78,54 @@
     frame.contentWindow.postMessage({ type: "figcraft:host", version: "1", handoff: false, export: true }, window.location.origin);
   }
 
+  // Poll for window.figcraft availability (needed because ?control installs it during wasm startup,
+  // slightly before/after figcraft:ready).
+  function ensureApi(timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var deadline = Date.now() + (timeoutMs || 8000);
+      (function poll() {
+        fc = getApi();
+        if (fc) return resolve(fc);
+        if (Date.now() > deadline) return reject(new Error("Control API belum siap — tunggu editor selesai memuat / klik Reload"));
+        setTimeout(poll, 120);
+      })();
+    });
+  }
+  function openViaControl(fileName, bytes) {
+    // Prefer official control API openFile(name, Uint8Array) when available; fallback to host message.
+    return ensureApi(12000).then(function (api) {
+      try {
+        if (typeof api.openFile === "function") {
+          return api.openFile(fileName, new Uint8Array(bytes.slice(0))).then(function (r) {
+            setStatus("PAIISOL · " + fileName + " dibuka via control API");
+            return r;
+          });
+        }
+      } catch (e) {}
+      postHostHello();
+      frame.contentWindow.postMessage({ type: "figcraft:open", name: fileName, bytes: new Uint8Array(bytes.slice(0)) }, window.location.origin);
+      setStatus("PAIISOL · " + fileName + " dibuka di editor");
+      return null;
+    }).catch(function (e) {
+      // fallback silently to host message so file still opens
+      postHostHello();
+      if (frame.contentWindow && bytes) {
+        frame.contentWindow.postMessage({ type: "figcraft:open", name: fileName, bytes: new Uint8Array(bytes.slice(0)) }, window.location.origin);
+      }
+      setStatus("PAIISOL · " + fileName + " dibuka (host fallback)");
+      return null;
+    });
+  }
+
   function sendOpen() {
     if (!r49Bytes || !frame.contentWindow) return;
     postHostHello();
-    var copy = new Uint8Array(r49Bytes.slice(0));
-    frame.contentWindow.postMessage({ type: "figcraft:open", name: r49Name, bytes: copy }, window.location.origin);
-    // Switch Studio UI to PAIISOL-only theme when launching from root
-    setStatus("PAIISOL · " + r49Name + " dibuka di editor");
+    // Try to focus the view on the first frame/page and zoom fit after opening
+    openViaControl(r49Name, r49Bytes).then(function () {
+      return ensureApi(10000);
+    }).then(function (api) {
+      return api.execute("view.zoomFit", {}).catch(function () {});
+    }).catch(function () {});
   }
 
   function triggerDownload(name, bytes) {
@@ -124,6 +168,7 @@
     if (!d || typeof d.type !== "string") return;
 
     if (d.type === "figcraft:ready") {
+      editorReady = true;
       setStatus("Editor siap — membuka " + r49Name + "…");
       postHostHello();
       if (r49Bytes) sendOpen();
@@ -141,6 +186,7 @@
       else if (raw && typeof raw.byteLength === "number") bytes = raw.buffer ? raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) : raw;
       if (!bytes) return;
       var outName = d.name || r49Name;
+      lastSavedBytes = bytes; lastSavedName = outName;
       triggerDownload(outName, bytes);
       saveToIndexedDb(outName, bytes);
       if (d.id) frame.contentWindow.postMessage({ type: "figcraft:saved", id: d.id }, window.location.origin);
@@ -173,24 +219,27 @@
     return fc;
   }
   function exec(cmd, p) {
-    fc = requireApi(); if (!fc) return Promise.reject(new Error("no api"));
-    return fc.execute(cmd, p || {}).then(function (r) { toast(cmd + " ✓"); return r; })
+    return ensureApi(8000).then(function (api) {
+      return api.execute(cmd, p || {});
+    }).then(function (r) { toast(cmd + " ✓"); return r; })
       .catch(function (e) { toast(cmd + ": " + (e && e.message ? e.message : e), true); throw e; });
   }
   function req(method, p) {
-    fc = requireApi(); if (!fc) return Promise.reject(new Error("no api"));
-    return fc.request(method, p || {});
+    return ensureApi(8000).then(function (api) {
+      return api.request(method, p || {});
+    });
   }
-  function selectionIds() { return fc.docInspect({ depth: 0, fields: ["name", "type", "x", "y", "width", "height"] }).then(function (d) { return d.selection || []; }); }
+  function selectionIds() { return ensureApi(8000).then(function (api) { return api.docInspect({ depth: 0, fields: ["name", "type", "x", "y", "width", "height"] }); }).then(function (d) { return d.selection || []; }); }
 
   function runWithSelection(cmd, extraParams) {
-    fc = requireApi(); if (!fc) return;
-    fc.docInspect({ depth: 0, fields: ["name"] }).then(function (doc) {
-      var sel = doc.selection && doc.selection.length ? doc.selection : null;
-      var p = Object.assign({}, extraParams || {});
-      if (sel && p.ids === undefined) p.ids = sel;
-      if (sel && p.id === undefined) p.id = sel[0];
-      return fc.execute(cmd, p);
+    return ensureApi(8000).then(function (api) {
+      return api.docInspect({ depth: 0, fields: ["name"] }).then(function (doc) {
+        var sel = doc.selection && doc.selection.length ? doc.selection : null;
+        var p = Object.assign({}, extraParams || {});
+        if (sel && p.ids === undefined) p.ids = sel;
+        if (sel && p.id === undefined) p.id = sel[0];
+        return api.execute(cmd, p);
+      });
     }).then(function (r) { toast(cmd + " ✓"); if (cmd === "inspect.code") showCode(r); if (cmd === "proto.link") showLinkResult(r); return r; })
       .catch(function (e) { toast(cmd + ": " + (e && e.message ? e.message : e), true); });
   }
@@ -202,36 +251,41 @@
     return btoa(s);
   }
   function pasteCss(css, x, y) {
-    var p = { css: css };
-    if (typeof x === "number" && typeof y === "number") { p.x = x; p.y = y; }
-    return exec("edit.pasteCss", p);
+    return ensureApi(8000).then(function (api) {
+      var p = { css: css };
+      if (typeof x === "number" && typeof y === "number") { p.x = x; p.y = y; }
+      return api.execute("edit.pasteCss", p).then(function (r) { toast("CSS ditempel ✓"); return r; });
+    }).catch(function (e) { toast("pasteCss: " + (e && e.message ? e.message : e), true); });
   }
   function pasteSvgText(svg) {
-    return exec("file.import", { data: btoa(unescape(encodeURIComponent(svg))), name: "pasted.svg" });
+    return ensureApi(8000).then(function (api) {
+      return api.execute("file.import", { data: btoa(unescape(encodeURIComponent(svg))), name: "pasted.svg" }).then(function (r) { toast("SVG ditempel ✓"); return r; });
+    }).catch(function (e) { toast("SVG: " + (e && e.message ? e.message : e), true); });
   }
   function pasteImageBytes(name, buf) {
-    var b64 = base64FromArrayBuffer(buf);
-    return exec("image.place", { data: b64, name: name || "pasted-image" });
+    return ensureApi(8000).then(function (api) {
+      return api.execute("image.place", { data: base64FromArrayBuffer(buf), name: name || "pasted-image" }).then(function (r) { toast("Gambar ditempel ✓"); return r; });
+    }).catch(function (e) { toast("Gambar: " + (e && e.message ? e.message : e), true); });
   }
   function pasteText(text) {
-    return exec("text.create", { text: text });
+    return ensureApi(8000).then(function (api) {
+      return api.execute("text.create", { text: text }).then(function (r) { toast("Teks ditempel ✓"); return r; });
+    }).catch(function (e) { toast("Teks: " + (e && e.message ? e.message : e), true); });
   }
   function pasteDesignHtml(html) {
-    return exec("edit.pasteDesignLayers", { html: html });
+    return ensureApi(8000).then(function (api) {
+      return api.execute("edit.pasteDesignLayers", { html: html }).then(function (r) { toast("HTML design layers ditempel ✓"); return r; });
+    }).catch(function (e) { toast("HTML design layers: " + (e && e.message ? e.message : e), true); });
   }
   function openFigcraftBytes(name, buf) {
     setStatus("Membuka " + name + "…");
-    var copy = new Uint8Array(buf.slice(0));
-    if (frame.contentWindow) {
-      postHostHello();
-      frame.contentWindow.postMessage({ type: "figcraft:open", name: name, bytes: copy }, window.location.origin);
-    }
+    openViaControl(name, new Uint8Array(buf.slice(0))).catch(function () {});
   }
 
   // Smart paste from OS clipboard (text / SVG / image / CSS / .figcraft file)
   function smartPasteFromClipboard(asText) {
-    fc = requireApi(); if (!fc) return;
-    if (navigator.clipboard && navigator.clipboard.read) {
+    ensureApi(8000).then(function () {
+      if (navigator.clipboard && navigator.clipboard.read) {
       navigator.clipboard.read().then(function (items) {
         var handled = false;
         for (var i = 0; i < items.length; i++) {
@@ -271,17 +325,18 @@
     } else {
       toast("Clipboard API tidak tersedia — pakai Paste Hub", true);
     }
+    });
   }
 
   function pasteAnyText(txt) {
     if (!txt || !txt.trim()) { toast("Clipboard kosong", true); return; }
     var t = txt.trim();
-    if (/^<svg[\s>]/i.test(t) || /<svg[\s\S]*<\/svg>/i.test(t)) return pasteSvgText(t).then(function () { toast("SVG ditempel ✓"); });
+    if (/^<svg[\s>]/i.test(t) || /<svg[\s\S]*<\/svg>/i.test(t)) return pasteSvgText(t);
     if (/^data:image\//.test(t)) {
-      var b64 = t.split(",")[1]; return exec("image.place", { data: b64 }).then(function () { toast("Gambar data URI ditempel ✓"); });
+      var b64 = t.split(",")[1]; return exec("image.place", { data: b64 });
     }
     if (/^[^{}]*\{[^{}]*(?:color|background|width|height|padding|margin|font|border|display|flex|grid)[^{}]*\}/i.test(t)) {
-      return pasteCss(t).then(function () { toast("CSS ditempel ✓"); });
+      return pasteCss(t);
     }
     // Markdown document if starts with heading
     if (/^#{1,3}\s/.test(t)) {
@@ -328,7 +383,7 @@
   }
 
   function handleDroppedFiles(files) {
-    fc = requireApi(); if (!fc) return;
+    ensureApi(8000).then(function () {
     Array.prototype.forEach.call(files, function (f) {
       var name = f.name || "dropped";
       var lower = name.toLowerCase();
@@ -355,6 +410,7 @@
         }
       }).catch(function (e) { toast("Gagal proses " + name + ": " + e.message, true); });
     });
+    }).catch(function (e) { toast("Control API belum siap: " + (e && e.message ? e.message : e), true); });
   }
 
   // ---- Code / inspector drawer ----
@@ -378,27 +434,27 @@
 
   // ---- Export helpers ----
   function exportAndDownload(command, p, suggestedName) {
-    fc = requireApi(); if (!fc) return;
-    toast("Mengekspor…");
-    fc.execute(command, p || {}).then(function (res) {
-      // result may have data (base64) or files (exportLayers)
-      if (res && typeof res.data === "string") {
-        var bin = atob(res.data), len = bin.length, arr = new Uint8Array(len);
-        for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
-        triggerDownload(res.name || suggestedName, arr.buffer);
-        toast("Ekspor selesai ✓");
-      } else if (res && res.files) {
-        (res.files || []).forEach(function (f) {
-          if (f.data) {
-            var b = atob(f.data), n = b.length, a = new Uint8Array(n);
-            for (var j = 0; j < n; j++) a[j] = b.charCodeAt(j);
-            triggerDownload(f.name, a.buffer);
-          }
-        });
-        toast("Ekspor " + (res.files.length) + " file ✓");
-      } else {
-        toast("Ekspor: " + JSON.stringify(res).slice(0, 120));
-      }
+    ensureApi(8000).then(function (api) {
+      toast("Mengekspor…");
+      return api.execute(command, p || {}).then(function (res) {
+        if (res && typeof res.data === "string") {
+          var bin = atob(res.data), len = bin.length, arr = new Uint8Array(len);
+          for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+          triggerDownload(res.name || suggestedName, arr.buffer);
+          toast("Ekspor selesai ✓");
+        } else if (res && res.files) {
+          (res.files || []).forEach(function (f) {
+            if (f.data) {
+              var b = atob(f.data), n = b.length, a = new Uint8Array(n);
+              for (var j = 0; j < n; j++) a[j] = b.charCodeAt(j);
+              triggerDownload(f.name, a.buffer);
+            }
+          });
+          toast("Ekspor " + (res.files.length) + " file ✓");
+        } else {
+          toast("Ekspor: " + JSON.stringify(res).slice(0, 120));
+        }
+      });
     }).catch(function (e) { toast("Ekspor gagal: " + (e && e.message ? e.message : e), true); });
   }
 
@@ -481,10 +537,11 @@
     if (pushTimer) clearTimeout(pushTimer);
     pushTimer = setTimeout(function () {
       pushTimer = null;
-      fc = requireApi(); if (!fc) return;
-      fc.execute("file.save", {}).catch(function (e) {
-        // file.save with no path in host mode should hand over via figcraft:save automatically.
-        updateSyncInfo("Auto-save perlu path/unsupported: " + (e && e.message ? e.message : e));
+      ensureApi(8000).then(function (api) {
+        // file.save in host mode saves via host bridge -> host gets figcraft:save message.
+        return api.execute("file.save", {});
+      }).catch(function (e) {
+        updateSyncInfo("Auto-save: " + (e && e.message ? e.message : e));
       });
     }, 3000);
     updateSyncInfo("Perubahan terdeteksi — autosave dalam 3 dtk…");
@@ -538,8 +595,9 @@
     });
   }
   function pushCurrentNow() {
-    fc = requireApi(); if (!fc) return;
-    if (r49Bytes && currentFile().indexOf("projects/examples/") !== 0) {
+    if (lastSavedBytes) {
+      pushToGitHub(lastSavedName || currentName(), lastSavedBytes.slice(0));
+    } else if (r49Bytes && currentFile().indexOf("projects/examples/") !== 0) {
       pushToGitHub(currentName(), r49Bytes.slice(0));
     } else {
       toast("Belum ada byte file aktif", true);
@@ -557,7 +615,7 @@
   // ---- Wire buttons ----
   function bind(id, fn) { var el = $(id); if (el) el.addEventListener("click", fn); }
   bind("btn-reload", function () { postHostHello(); fetchFile(currentFile()).then(sendOpen).catch(function (e) { setStatus("Gagal muat ulang: " + e.message); }); });
-  bind("btn-webgl", function () { frame.src = "./editor/index.html?host=parent&save=managed&control&webgl"; r49Bytes = null; });
+  bind("btn-webgl", function () { frame.src = "./editor/index.html?host=parent&save=managed&control&webgl"; r49Bytes = null; editorReady = false; });
   bind("btn-open-palette", openPalette);
   bind("btn-open-code", function () { codeDrawer.classList.toggle("open"); });
   bind("btn-close-code", function () { codeDrawer.classList.remove("open"); });
@@ -612,36 +670,40 @@
   bind("act-export-png", function () { exportAndDownload("file.export", { format: "png", scale: 1 }, "export.png"); });
   bind("act-export-svg", function () { exportAndDownload("file.export", { format: "svg" }, "export.svg"); });
   bind("act-export-pdf", function () {
-    fc = requireApi(); if (!fc) return; toast("Mengekspor PDF…");
-    fc.execute("file.exportFramesPdf", {}).then(function (res) {
-      if (res && res.data) {
-        var b = atob(res.data), n = b.length, a = new Uint8Array(n);
-        for (var i = 0; i < n; i++) a[i] = b.charCodeAt(i);
-        triggerDownload((r49Name || "export").replace(/\.figcraft$/i, "") + ".pdf", a.buffer);
-        toast("PDF diunduh ✓");
-      }
+    ensureApi(8000).then(function (api) {
+      toast("Mengekspor PDF…");
+      return api.execute("file.exportFramesPdf", {}).then(function (res) {
+        if (res && res.data) {
+          var b = atob(res.data), n = b.length, a = new Uint8Array(n);
+          for (var i = 0; i < n; i++) a[i] = b.charCodeAt(i);
+          triggerDownload((r49Name || "export").replace(/\.figcraft$/i, "") + ".pdf", a.buffer);
+          toast("PDF diunduh ✓");
+        }
+      });
     }).catch(function (e) { toast("PDF gagal: " + (e && e.message ? e.message : e), true); });
   });
   bind("act-export-proto", function () {
-    fc = requireApi(); if (!fc) return; toast("Mengekspor HTML prototipe…");
-    fc.execute("file.exportPrototypeHtml", {}).then(function (res) {
-      if (res && res.data) {
-        var b = atob(res.data), n = b.length, a = new Uint8Array(n);
-        for (var i = 0; i < n; i++) a[i] = b.charCodeAt(i);
-        triggerDownload((r49Name || "prototype").replace(/\.figcraft$/i, "") + "-prototype.html", a.buffer);
-        toast("HTML prototipe diunduh ✓");
-      }
+    ensureApi(8000).then(function (api) {
+      toast("Mengekspor HTML prototipe…");
+      return api.execute("file.exportPrototypeHtml", {}).then(function (res) {
+        if (res && res.data) {
+          var b = atob(res.data), n = b.length, a = new Uint8Array(n);
+          for (var i = 0; i < n; i++) a[i] = b.charCodeAt(i);
+          triggerDownload((r49Name || "prototype").replace(/\.figcraft$/i, "") + "-prototype.html", a.buffer);
+          toast("HTML prototipe diunduh ✓");
+        }
+      });
     }).catch(function (e) { toast("Ekspor prototipe gagal: " + (e && e.message ? e.message : e), true); });
   });
-  bind("act-link-proto", function () { fc = requireApi(); if (!fc) return; fc.execute("proto.link", {}).then(showLinkResult).catch(function (e) { toast("Link gagal: " + e.message, true); }); });
-  bind("act-present", function () { fc = requireApi(); if (!fc) return; fc.execute("proto.present", {}).catch(function (e) { toast("Present gagal: " + e.message, true); }); });
-  bind("act-preview", function () { fc = requireApi(); if (!fc) return; fc.execute("proto.preview", {}).catch(function (e) { toast(e.message, true); }); });
-  bind("act-canvas-shot", function () { fc = requireApi(); if (!fc) return; toast("Mengambil screenshot kanvas…"); fc.screenshot().then(function (r) { if (r && r.data) { var b = atob(r.data), n = b.length, a = new Uint8Array(n); for (var i = 0; i < n; i++) a[i] = b.charCodeAt(i); triggerDownload("canvas-screenshot.png", a.buffer); toast("Screenshot diunduh ✓"); } else toast("Screenshot: " + JSON.stringify(r).slice(0,100)); }).catch(function (e) { toast("Screenshot gagal: " + e.message, true); }); });
-  bind("act-inspect", function () { fc = requireApi(); if (!fc) return; runWithSelection("inspect.properties").then(function (r) { showCode({ code: JSON.stringify(r, null, 2) }); }); });
+  bind("act-link-proto", function () { ensureApi(8000).then(function (api) { return api.execute("proto.link", {}).then(showLinkResult); }).catch(function (e) { toast("Link gagal: " + (e && e.message ? e.message : e), true); }); });
+  bind("act-present", function () { ensureApi(8000).then(function (api) { return api.execute("proto.present", {}); }).catch(function (e) { toast("Present gagal: " + (e && e.message ? e.message : e), true); }); });
+  bind("act-preview", function () { ensureApi(8000).then(function (api) { return api.execute("proto.preview", {}); }).catch(function (e) { toast(e.message, true); }); });
+  bind("act-canvas-shot", function () { ensureApi(8000).then(function (api) { toast("Mengambil screenshot kanvas…"); return api.screenshot().then(function (r) { if (r && r.data) { var b = atob(r.data), n = b.length, a = new Uint8Array(n); for (var i = 0; i < n; i++) a[i] = b.charCodeAt(i); triggerDownload("canvas-screenshot.png", a.buffer); toast("Screenshot diunduh ✓"); } else toast("Screenshot: " + JSON.stringify(r).slice(0,100)); }); }).catch(function (e) { toast("Screenshot gagal: " + (e && e.message ? e.message : e), true); }); });
+  bind("act-inspect", function () { ensureApi(8000).then(function () { return runWithSelection("inspect.properties"); }).then(function (r) { showCode({ code: JSON.stringify(r, null, 2) }); }).catch(function () {}); });
   bind("act-find", function () { openPalette(); if (paletteInput) { paletteInput.value = "edit.findReplace"; renderPalette(); } });
   bind("act-dev-ready", function () { runWithSelection("node.set", { props: { devStatus: "readyForDev" } }).then(function () { toast("Ditandai Ready for dev ✓"); }); });
-  bind("act-vars", function () { fc = requireApi(); if (!fc) return; fc.request("ui.set", { variables: true }).then(function () { toast("Panel variabel dibuka ✓"); }).catch(function (e) { toast(e.message, true); }); });
-  bind("act-board", function () { fc = requireApi(); if (!fc) return; fc.execute("file.newBoard", {}).catch(function (e) { toast(e.message, true); }); });
+  bind("act-vars", function () { ensureApi(8000).then(function (api) { return api.request("ui.set", { variables: true }).then(function () { toast("Panel variabel dibuka ✓"); }); }).catch(function (e) { toast(e.message, true); }); });
+  bind("act-board", function () { ensureApi(8000).then(function (api) { return api.execute("file.newBoard", {}); }).catch(function (e) { toast(e.message, true); }); });
 
   // Paste Hub buttons
   bind("paste-css-btn", function () {
@@ -682,8 +744,9 @@
 
   // Zoom indicator
   function updateZoom() {
-    fc = requireApi(); if (!fc) return;
-    fc.execute("view.get", {}).then(function (v) {
+    ensureApi(8000).then(function (api) {
+      return api.execute("view.get", {});
+    }).then(function (v) {
       var el = $("zoom-label");
       if (el && v && typeof v.zoom === "number") el.textContent = Math.round(v.zoom * 100) + "%";
     }).catch(function () {});
@@ -694,6 +757,8 @@
     var path = fileSel.value;
     r49Name = path.split("/").pop();
     r49Bytes = null;
+    editorReady = false;
+    lastSavedBytes = null; lastSavedName = "";
     var url = new URL(window.location.href);
     url.searchParams.set("file", path);
     history.replaceState(null, "", url.toString());
@@ -702,7 +767,23 @@
     fetchFile(path).catch(function (e) { setStatus("Gagal memuat: " + e.message); });
   });
 
-  // Prefetch & clipboard image drop support
+  // Prefetch & clipboard image drop support + periodic zoom poll
   fetchFile(currentFile()).catch(function (e) { setStatus("Gagal memuat: " + e.message); });
   attachDropAndPaste();
+  setInterval(function () { if (editorReady) updateZoom(); }, 1500);
+  // After the editor reports ready, try to ensure control API and zoom fit to r49 content
+  function postReadyInit() {
+    ensureApi(15000).then(function (api) {
+      return api.execute("view.zoomFit", {}).catch(function () {});
+    }).then(function () {
+      return ensureApi(15000).then(function (api) { return api.execute("view.get", {}); });
+    }).then(function (v) {
+      var el = $("zoom-label");
+      if (el && v && typeof v.zoom === "number") el.textContent = Math.round(v.zoom * 100) + "%";
+    }).catch(function () {});
+  }
+  // Hook ready once editor becomes ready
+  var readyPoll = setInterval(function () {
+    if (editorReady) { clearInterval(readyPoll); setTimeout(postReadyInit, 900); }
+  }, 300);
 })();
