@@ -86,6 +86,7 @@
   function initEditorEmbed(card) {
     if (!card) return;
     var frame = card.querySelector("iframe[data-editor-src]");
+    if (!frame) return; // managed by page-specific script (e.g. home-editor.js)
     var skel = card.querySelector(".editor-skeleton");
     var title = card.querySelector(".loader-title");
     var bar = card.querySelector(".progress > div");

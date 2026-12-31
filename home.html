@@ -59,47 +59,51 @@
   </header>
 
   <main>
-    <!-- Primary: read-only project preview + ephemeral scribble -->
+    <!-- Primary: real FigCraft editor (like figcraft.net/editors/figcraft) synced with PAIISOL r49 -->
     <section id="primary" class="primary-section">
       <div class="primary-head">
-        <h1>PAIISOL Service Hub r49 — Pratinjau Read-Only</h1>
-        <span class="preview-note">Inspect &amp; coret saja · edit dinonaktifkan</span>
+        <h1>FigCraft Online <small style="font-weight:500;color:var(--muted-foreground)">· PAIISOL Service Hub r49</small></h1>
+        <span class="head-meta"><span class="dot live"></span>v0.21.0 · official web build · read-only</span>
         <div class="head-actions">
-          <a class="btn btn-brand btn-sm" href="./board.html">Board Online penuh</a>
-          <a class="btn btn-outline btn-sm" href="./run.html">Studio (edit)</a>
+          <button class="btn btn-outline btn-sm tool-active" id="he-mode-view" type="button" title="Mode lihat (interaksi editor)">🖐 Lihat</button>
+          <button class="btn btn-outline btn-sm" id="he-mode-pen" type="button" title="Coret-coret (ephemeral, hilang saat refresh)">✎ Coret</button>
+          <button class="btn btn-outline btn-sm" id="he-pen-undo" type="button" title="Hapus coretan terakhir">↶</button>
+          <button class="btn btn-outline btn-sm" id="he-pen-clear" type="button" title="Bersihkan coretan">✕</button>
+          <button class="btn btn-outline btn-sm" id="he-inspect" type="button" title="Inspect elemen (Dev Mode)">🔎 Inspect</button>
+          <button class="btn btn-outline btn-sm" type="button" data-fullscreen=".editor-card">⛶ Full screen</button>
+          <a class="btn btn-outline btn-sm" href="./editor/index.html" target="_blank" rel="noopener">Buka editor ↗</a>
+          <a class="btn btn-brand btn-sm" href="./board.html">Board Online</a>
         </div>
       </div>
-      <div class="hv-bar">
-        <div class="hv-pages" id="hv-pages" aria-label="Halaman project"></div>
-        <select id="hv-frame-select" aria-label="Pilih frame"></select>
-        <select id="hv-flow" aria-label="Pilih flow"></select>
-        <button class="btn btn-outline btn-sm" id="hv-prev" type="button" title="Sebelumnya">‹</button>
-        <button class="btn btn-outline btn-sm" id="hv-next" type="button" title="Berikutnya">›</button>
-        <button class="btn btn-outline btn-sm" id="hv-back" type="button" title="Kembali">◀</button>
-        <button class="btn btn-outline btn-sm" id="hv-zout" type="button" title="Zoom out">−</button>
-        <button class="btn btn-outline btn-sm" id="hv-zin" type="button" title="Zoom in">+</button>
-        <button class="btn btn-outline btn-sm" id="hv-fit" type="button" title="Fit (R)">Fit</button>
-        <button class="btn btn-outline btn-sm" id="hv-pen" type="button" title="Mode coret (P) — hilang saat refresh">✎ Coret</button>
-        <button class="btn btn-outline btn-sm" id="hv-undo" type="button" title="Hapus coretan terakhir">↶</button>
-        <button class="btn btn-outline btn-sm" id="hv-clear" type="button" title="Bersihkan coretan">✕ Coret</button>
-        <button class="btn btn-outline btn-sm" id="hv-insp-btn" type="button" title="Panel inspeksi">🔎 Inspect</button>
-        <span class="spacer"></span>
-        <span class="hv-status" id="hv-status">Memuat…</span>
-      </div>
-      <div class="hv-shell">
-        <div class="hv-stage" id="hv-stage">
-          <div class="hv-viewport" id="hv-viewport">
-            <div class="hv-frame" id="hv-frame" style="width:1440px;height:900px">
-              <img id="hv-img" alt="frame" draggable="false">
-              <div class="hv-hotspots" id="hv-hotspots"></div>
-              <canvas class="hv-canvas" id="hv-canvas"></canvas>
+
+      <div class="editor-card he-card" id="editor-card">
+        <iframe id="editor-frame" title="FigCraft editor — PAIISOL r49"
+          src="./editor/index.html?host=parent&control&readonly"
+          allow="fullscreen; clipboard-read; clipboard-write"></iframe>
+        <canvas id="he-canvas" class="he-canvas" aria-label="Kanvas coretan sementara"></canvas>
+        <div class="editor-skeleton" id="he-skeleton" aria-hidden="true">
+          <div class="mock">
+            <div class="mock-top">
+              <span>Files</span><span>Design</span><span>Prototype</span><span>Assets</span><span>Layers</span><span>Pages</span>
+            </div>
+            <div class="mock-body">
+              <div class="mock-left"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="mock-center"><b></b></div>
+              <div class="mock-right">
+                <i style="width:60%"></i><i style="width:40%"></i><i style="width:72%"></i><i style="width:52%"></i><i style="width:64%"></i>
+              </div>
             </div>
           </div>
+          <div class="loader-card">
+            <p class="loader-title" id="he-loader-title">Preparing FigCraft…</p>
+            <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="he-progress"></div></div>
+            <p class="loader-note">Memuat build web resmi FigCraft 0.21.0 (≈15 MB) + membuka project <code>PAIISOL-Service-Hub-r49.figcraft</code>. Setelah terbuka, mode read-only + coretan sementara aktif.</p>
+          </div>
         </div>
-        <aside class="hv-insp" id="hv-insp" aria-label="Inspeksi elemen">
-          <div class="hv-insp-head">Inspeksi elemen</div>
-          <div class="hv-insp-body" id="hv-insp-body"></div>
-        </aside>
+      </div>
+      <div class="he-foot">
+        <span class="he-status" id="he-status">Menyiapkan editor FigCraft…</span>
+        <span class="he-note">Edit penuh lewat <a href="./run.html">Studio</a> · board interaktif di <a href="./board.html">Board</a> · coretan bersifat sementara (hilang saat refresh)</span>
       </div>
     </section>
 
@@ -436,7 +440,7 @@ claude mcp add figcraft-app -- /path/to/figcraft-cli mcp --attach 7979</pre>
   </footer>
 
   <script src="./assets/site.js"></script>
-  <script src="./assets/home-viewer.js"></script>
+  <script src="./assets/home-editor.js"></script>
   <script>
     (function () {
       var sel = document.getElementById("flow-select");
