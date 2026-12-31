@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build the MyFigcraft static site for Vercel (or any static host):
-# Copies pages/assets/projects/guides into public/.
+# Copies ALL root pages + template pages + guides + assets + projects into public/.
 # The official FigCraft web build lives in ./editor (committed to the repo),
-# so the Vercel build needs no network call and never fails on GitHub API rate limits.
+# so the build needs no network call and never fails on GitHub API rate limits.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -35,12 +35,12 @@ else
 fi
 
 echo "==> Copying site files..."
-for f in index.html home.html board.html run.html player.html viewer.html frames.html files.html templates.html guides.html \
-         download.html about.html contact.html privacy-policy.html terms-of-service.html disclaimer.html \
-         flows.json r49-frames.json files.json logo.svg README.md .nojekyll CNAME manifest.json sw.js; do
-  if [ -f "$f" ]; then cp "$f" "$OUT/$f"; fi
+# Copy ALL html files at root (index, home, board, run, player, frames, files, templates, guides, legal, template-*)
+for f in *.html; do
+  [ -f "$f" ] || continue
+  cp "$f" "$OUT/$f"
 done
-for f in template-*.html; do
+for f in flows.json r49-frames.json files.json logo.svg README.md .nojekyll CNAME manifest.json sw.js; do
   if [ -f "$f" ]; then cp "$f" "$OUT/$f"; fi
 done
 cp -r assets "$OUT/assets"
@@ -48,4 +48,4 @@ cp -r projects/. "$OUT/projects/"
 if [ -d guides ]; then cp -r guides/. "$OUT/guides/"; fi
 
 echo "==> Built $OUT ($(du -sh "$OUT" | cut -f1))"
-ls -la "$OUT" | head -n 30
+ls -la "$OUT" | head -n 40
