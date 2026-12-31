@@ -16,23 +16,17 @@ Situs statis ala figcraft.net yang meng-host **build web resmi FigCraft v0.21.0*
 
 ## URL setelah deploy
 
-Base: `https://arifariow.github.io/MyFigcraftShows/`
+Base: `https://arifariow.github.io/MyFigcraftShows/` (atau domain Vercel kamu)
 
-| Halaman | URL |
+| Halaman | URL / Path |
 | :--- | :--- |
-| Beranda (clone figcraft.net) | `https://arifariow.github.io/MyFigcraftShows/` |
-| Editor + PAIISOL r49 | `https://arifariow.github.io/MyFigcraftShows/run.html` |
-| Editor file PAIISOL lain | `https://arifariow.github.io/MyFigcraftShows/run.html?file=projects/PAIISOL-Service-Hub-v51.figcraft` |
-| Presenter prototipe r49 | `https://arifariow.github.io/MyFigcraftShows/player.html` |
-| Galeri 56 frame r49 | `https://arifariow.github.io/MyFigcraftShows/frames.html` |
-| Viewer live | `https://arifariow.github.io/MyFigcraftShows/viewer.html` |
-| Editor langsung (kosong) | `https://arifariow.github.io/MyFigcraftShows/editor/index.html` |
-| File r49 mentah | `https://arifariow.github.io/MyFigcraftShows/projects/PAIISOL-Service-Hub-r49.figcraft` |
-| Templates | `https://arifariow.github.io/MyFigcraftShows/templates.html` |
-| Guides (16 artikel lokal) | `https://arifariow.github.io/MyFigcraftShows/guides.html` |
-| Download | `https://arifariow.github.io/MyFigcraftShows/download.html` |
-| About | `https://arifariow.github.io/MyFigcraftShows/about.html` |
-| Contact / Privacy / Terms / Disclaimer | `contact.html` · `privacy-policy.html` · `terms-of-service.html` · `disclaimer.html` |
+| **PAIISOL r49 Board Online (default `/`)** | `/` atau `/board.html` |
+| Studio Editor (resmi, PAIISOL) | `/run.html` |
+| Presenter 46 flow | `/player.html` |
+| Galeri 73 frame | `/frames.html` |
+| Beranda clone figcraft.net | `/home.html` |
+| Templates / Guides / Download / About | `/templates.html` · `/guides.html` · `/download.html` · `/about.html` |
+| File r49 mentah | `/projects/PAIISOL-Service-Hub-r49.figcraft` |
 
 ## Struktur repo
 

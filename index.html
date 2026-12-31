@@ -3,26 +3,132 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PAIISOL Board Online — FigCraft Editor</title>
+  <title>PAIISOL Service Hub r49 — Online Board</title>
+  <meta name="description" content="Board online interaktif PAIISOL Service Hub r49 — 73 frame, 638 hotspot, 46 flow. Langsung terbuka di browser tanpa GPU.">
+  <link rel="canonical" href="https://myfigcraftshows.vercel.app/">
+  <meta property="og:title" content="PAIISOL Service Hub r49 — Online Board">
+  <meta property="og:description" content="Board online PAIISOL Service Hub r49 interaktif.">
   <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
   <meta name="theme-color" content="#1e1e1e">
-  <script>
-    // Vercel target = working online board (Studio Editor) with PAIISOL r49 loaded automatically.
-    // Marketing/landing clone stays at /home.html, click-through prototype board at /board.html.
-    (function () {
-      var q = window.location.search || "";
-      window.location.replace("./run.html" + q);
-    })();
-  </script>
+  <link rel="stylesheet" href="./assets/site.css">
+  <link rel="stylesheet" href="./assets/studio.css">
+  <link rel="manifest" href="./manifest.json">
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    .board-shell { display: flex; flex-direction: column; height: 100vh; background: #1e1e1e; color: #e5e5e5; }
+    .board-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; background: #141414; border-bottom: 1px solid #2f2f2f; z-index: 5; }
+    .board-top .brand { color: #f5f5f5; font-size: 13.5px; }
+    .board-top .brand img { width: 22px; height: 22px; }
+    .board-top select { height: 32px; border-radius: 8px; border: 1px solid #3d3d3d; background: #1e1e1e; color: #f5f5f5; padding: 0 8px; font: inherit; font-size: 12.5px; max-width: 280px; }
+    .board-top .btn { height: 30px; font-size: 12.5px; }
+    .board-top .btn-outline { background: #242424; border-color: #3d3d3d; color: #e5e5e5; }
+    .board-top .btn-outline:hover { background: #2e2e2e; }
+    .board-top .btn-ghost { color: #d4d4d4; }
+    .board-top .btn-ghost:hover { background: #2a2a2a; }
+    .board-status { font-family: ui-monospace, monospace; font-size: 11.5px; color: #9ca3af; margin-left: 4px; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .board-top .spacer { flex: 1; }
+    .board-zoom { display: flex; align-items: center; gap: 4px; }
+    .board-zoom span { font-family: ui-monospace, monospace; font-size: 11.5px; min-width: 46px; text-align: center; color: #9ca3af; }
+    .board-stage { flex: 1; position: relative; overflow: hidden; background: #171717; background-image: radial-gradient(#2c2c2c 1px, transparent 1px); background-size: 22px 22px; cursor: grab; }
+    .board-stage.panning { cursor: grabbing; }
+    .board-viewport { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+    .board-frame { position: relative; background: #fff; box-shadow: 0 24px 70px -24px rgba(0,0,0,.7); border-radius: 8px; overflow: hidden; }
+    .board-frame > img { display: block; width: 100%; height: 100%; user-select: none; pointer-events: none; }
+    .hotspot { position: absolute; cursor: pointer; background: rgba(13,153,255,0.001); border-radius: 4px; transition: background .1s, box-shadow .1s; }
+    .hotspot:hover { background: rgba(13,153,255,0.16); box-shadow: 0 0 0 2px rgba(13,153,255,0.9); }
+    .board-stage.show-hotspots .hotspot { background: rgba(13,153,255,0.10); outline: 1px dashed rgba(13,153,255,0.65); }
+    .board-stage.show-hotspots .hotspot:hover { background: rgba(13,153,255,0.22); outline: 2px solid #0d99ff; }
+    .hotspot-label { position: absolute; left: 0; top: -22px; background: #0d99ff; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; white-space: nowrap; display: none; pointer-events: none; font-family: ui-monospace, monospace; }
+    .hotspot:hover .hotspot-label { display: block; }
+
+    /* Overlay (modal) rendering */
+    .board-overlay-back { position: absolute; inset: 0; background: rgba(0,0,0,.55); z-index: 20; display: none; align-items: center; justify-content: center; }
+    .board-overlay-back.open { display: flex; }
+    .board-overlay-box { position: relative; border-radius: 10px; overflow: hidden; box-shadow: 0 30px 90px -20px rgba(0,0,0,.8); background: #fff; transform-origin: center center; }
+    .board-overlay-box img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; pointer-events: none; }
+    .board-overlay-close { position: absolute; top: 8px; right: 8px; z-index: 3; width: 30px; height: 30px; border-radius: 8px; border: 1px solid #3d3d3d; background: rgba(20,20,20,.85); color: #fff; cursor: pointer; font-size: 14px; }
+    .board-overlay-close:hover { background: #0d99ff; border-color: #0d99ff; }
+
+    /* Loading */
+    .board-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; color: #9ca3af; font-size: 13px; z-index: 30; background: rgba(23,23,23,.85); }
+    .board-loading.hidden { display: none; }
+    .spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #3d3d3d; border-top-color: #0d99ff; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Frame picker modal */
+    .picker-back { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.55); display: none; align-items: flex-start; justify-content: center; padding: 8vh 16px 16px; }
+    .picker-back.open { display: flex; }
+    .picker { width: min(560px, 100%); max-height: 76vh; background: #1e1e1e; border: 1px solid #3d3d3d; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; color: #e5e5e5; }
+    .picker-head { padding: 10px 12px; border-bottom: 1px solid #3d3d3d; display: flex; gap: 8px; }
+    .picker-head input { flex: 1; height: 36px; border-radius: 8px; border: 1px solid #3d3d3d; background: #141414; color: #f5f5f5; padding: 0 10px; font: inherit; font-size: 14px; }
+    .picker-list { overflow: auto; padding: 6px; }
+    .picker-item { padding: 8px 10px; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; align-items: center; font-size: 13px; }
+    .picker-item:hover { background: #2a2a2a; }
+    .picker-item span { color: #9ca3af; font-family: ui-monospace, monospace; font-size: 11px; }
+    .board-toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none; background: #1e1e1e; border: 1px solid #3d3d3d; color: #f5f5f5; padding: 8px 16px; border-radius: 999px; font-size: 12.5px; z-index: 300; transition: .15s; }
+    .board-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .mode-btn.active { background: #0d99ff !important; border-color: #0d99ff !important; color: #fff !important; }
+    @media (max-width: 820px) {
+      .board-status { display: none; }
+      .board-top { gap: 6px; padding: 6px 8px; }
+    }
+  </style>
+  <script>(function(){try{var t=localStorage.getItem("theme")||"light";if(t==="system")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t==="dark")document.documentElement.classList.add("dark");document.documentElement.style.colorScheme=t;}catch(e){}})();</script>
 </head>
-<body style="margin:0;background:#171717;color:#e5e5e5;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh">
-  <div style="text-align:center">
-    <p>Membuka PAIISOL Board Online…</p>
-    <p>
-      <a href="./run.html" style="color:#0d99ff">Buka Studio Editor</a> ·
-      <a href="./board.html" style="color:#0d99ff">Board Prototipe</a> ·
-      <a href="./home.html" style="color:#0d99ff">Beranda FigCraft Online</a>
-    </p>
+<body>
+  <div class="board-shell">
+    <!-- Top bar -->
+    <div class="board-top">
+      <a class="brand" href="./board.html"><img src="./assets/logo.svg" alt="PAIISOL"><span>PAIISOL Service Hub r49 · Board Online</span></a>
+      <span class="board-status" id="board-status">Memuat…</span>
+      <span class="spacer"></span>
+      <select id="flow-select" aria-label="Pilih flow"></select>
+      <button class="btn btn-outline btn-sm" id="btn-picker" type="button" title="Cari & pilih frame (Ctrl+K)">🔍 Frame</button>
+      <button class="btn btn-outline btn-sm" id="btn-back" type="button" title="Kembali (Esc)">◀ Kembali</button>
+      <button class="btn btn-outline btn-sm" id="btn-overview" type="button" title="Lihat semua frame di board">⊞ Overview</button>
+      <button class="btn btn-outline btn-sm" id="btn-fit" type="button" title="Fit layar">Fit</button>
+      <div class="board-zoom">
+        <button class="btn btn-outline btn-sm" id="btn-zout" type="button">−</button>
+        <span id="zoom-label">100%</span>
+        <button class="btn btn-outline btn-sm" id="btn-zin" type="button">+</button>
+      </div>
+      <button class="btn btn-outline btn-sm mode-btn" id="btn-hints" type="button" title="Tampilkan semua hotspot">✨ Hotspot</button>
+      <button class="btn btn-outline btn-sm" id="btn-fullscreen" type="button" title="Layar penuh">⛶</button>
+      <a class="btn btn-brand btn-sm" id="btn-edit" href="./run.html">✎ Edit di Studio</a>
+      <a class="btn btn-ghost btn-sm" href="./home.html">Beranda</a>
+    </div>
+
+    <!-- Stage -->
+    <div class="board-stage" id="stage">
+      <div class="board-viewport" id="viewport">
+        <div class="board-frame" id="frame-box" style="width:1440px;height:900px">
+          <img id="frame-img" alt="frame" draggable="false">
+        </div>
+      </div>
+      <div class="board-overlay-back" id="overlay-back">
+        <div class="board-overlay-box" id="overlay-box">
+          <button class="board-overlay-close" id="overlay-close" type="button" aria-label="Tutup overlay">✕</button>
+          <img id="overlay-img" alt="overlay" draggable="false">
+        </div>
+      </div>
+      <div class="board-loading hidden" id="loading"><div class="spinner"></div><div id="loading-text">Memuat frame…</div></div>
+    </div>
   </div>
+
+  <!-- Frame picker -->
+  <div class="picker-back" id="picker-back" role="dialog" aria-modal="true" aria-label="Pilih frame">
+    <div class="picker">
+      <div class="picker-head">
+        <input id="picker-input" type="search" placeholder="Cari nama frame atau id… (mis. Tracker, Overlay, 1877)" autocomplete="off">
+        <button class="btn btn-outline btn-sm" id="picker-close" type="button">Esc</button>
+      </div>
+      <div class="picker-list" id="picker-list"></div>
+    </div>
+  </div>
+
+  <div class="board-toast" id="board-toast" role="status" aria-live="polite"></div>
+
+  <script src="./assets/site.js"></script>
+  <script src="./assets/board.js"></script>
 </body>
 </html>

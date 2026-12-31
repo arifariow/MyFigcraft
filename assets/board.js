@@ -52,6 +52,7 @@
 
   // ---------- Data loading ----------
   function loadAll() {
+    // Load PAIISOL-Service-Hub-r49 data directly (works whether served at / or /board.html)
     return Promise.all([
       fetch("./r49-frames.json", { cache: "no-store" }).then(function (r) { return r.json(); }),
       fetch("./assets/r49-hotspots.json", { cache: "no-store" }).then(function (r) { return r.json(); }).catch(function () { return {}; }),
@@ -360,11 +361,16 @@
   loadAll().then(function () {
     setLoading(false);
     var params = new URLSearchParams(location.search);
-    var initial = params.get("start") || params.get("frame") || "";
+    var initial = params.get("start") || params.get("frame") || params.get("file") || "";
+    if (initial && /PAIISOL/i.test(initial)) {
+      // ?file=PAIISOL-Service-Hub-r49.figcraft -> default flow start (Portal Utama)
+      initial = (FLOWS[0] && FLOWS[0].start) ? String(FLOWS[0].start) : "3";
+    }
     if (!initial) {
       // default: first flow start else Portal Utama (3)
       initial = (FLOWS[0] && FLOWS[0].start) ? String(FLOWS[0].start) : "3";
     }
+    if (!findFrame(initial)) initial = "3";
     renderFrame(initial, { fit: true, noHistory: true });
     if (flowSel) {
       var matched = false;
