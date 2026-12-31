@@ -80,7 +80,8 @@
     postHostHello();
     var copy = new Uint8Array(r49Bytes.slice(0));
     frame.contentWindow.postMessage({ type: "figcraft:open", name: r49Name, bytes: copy }, window.location.origin);
-    setStatus(r49Name + " dibuka di editor");
+    // Switch Studio UI to PAIISOL-only theme when launching from root
+    setStatus("PAIISOL · " + r49Name + " dibuka di editor");
   }
 
   function triggerDownload(name, bytes) {
