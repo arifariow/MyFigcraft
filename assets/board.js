@@ -10,7 +10,12 @@
   var loadingText = document.getElementById("loading-text");
   var overlayBack = document.getElementById("overlay-back");
   var overlayBox = document.getElementById("overlay-box");
+  var overlayViewport = document.getElementById("overlay-viewport");
+  var overlayStage = document.getElementById("overlay-stage");
   var overlayImg = document.getElementById("overlay-img");
+  var overlayTitle = document.getElementById("overlay-title");
+  var ovZoomLabel = document.getElementById("ov-zoom-label");
+  var pageSel = document.getElementById("page-select");
   var flowSel = document.getElementById("flow-select");
   var zoomLabel = document.getElementById("zoom-label");
   var toastEl = document.getElementById("board-toast");
@@ -24,6 +29,8 @@
 
   var currentId = null;
   var view = { scale: 1, tx: 0, ty: 0 };
+  var ov = { scale: 1, tx: 0, ty: 0 };
+  var activePage = "all";
   var history = [];
   var toastTimer = null;
 
@@ -70,6 +77,29 @@
   }
   function findFrame(id) { return FRAMES[String(id)] || null; }
   function status(text) { if (statusEl) statusEl.textContent = text; }
+  function pageList() {
+    return FRAME_LIST.filter(function (f) { return activePage === "all" || f.page === activePage; });
+  }
+  function buildPageSelect() {
+    if (!pageSel) return;
+    var counts = {};
+    FRAME_LIST.forEach(function (f) { var p = f.page || "Lainnya"; counts[p] = (counts[p] || 0) + 1; });
+    var html = '<option value="all">Semua halaman (' + FRAME_LIST.length + ')</option>';
+    Object.keys(counts).sort().forEach(function (p) {
+      html += '<option value="' + p + '">' + p + ' (' + counts[p] + ')</option>';
+    });
+    pageSel.innerHTML = html;
+    pageSel.value = activePage;
+    if (pageSel.value !== activePage) { activePage = "all"; pageSel.value = "all"; }
+    pageSel.addEventListener("change", function () {
+      activePage = pageSel.value || "all";
+      var list = pageList();
+      if (!list.length) return;
+      var inPage = list.some(function (f) { return String(f.id) === String(currentId); });
+      if (!inPage) navigateTo(String(list[0].id), true);
+      toast(activePage === "all" ? "Menampilkan semua " + list.length + " frame" : activePage + " · " + list.length + " frame");
+    });
+  }
 
   // ---------- Data loading ----------
   function loadAll() {
@@ -89,6 +119,7 @@
         FRAME_LIST.push(frames[i]);
       }
       buildFlowSelect();
+      buildPageSelect();
     });
   }
 
@@ -123,7 +154,7 @@
     frameBox.style.width = f.width + "px";
     frameBox.style.height = f.height + "px";
     frameImg.onerror = function () {
-      // fallback to 0.5x frames if HD missing
+      // fallback to 0.5x frames if HD missing (once)
       if (frameImg.src.indexOf("frames-hd") !== -1) frameImg.src = "./assets/frames/" + encodeURIComponent(f.file);
     };
     frameImg.src = frameSrc(f);
@@ -189,55 +220,147 @@
   function openOverlay(id) {
     var f = findFrame(id);
     if (!f) return;
-    var entry = { id: String(id), hotspots: HOTSPOTS[String(id)] || [] };
+    var entry = { id: String(id), hotspots: HOTSPOTS[String(id)] || [], ov: null };
     overlayStack.push(entry);
-    renderOverlayTop();
+    renderOverlayTop(true);
     scheduleSaveState();
   }
   function closeTopOverlay() {
     overlayStack.pop();
-    renderOverlayTop();
+    renderOverlayTop(false);
     scheduleSaveState();
   }
   function closeAllOverlays() {
     overlayStack = [];
-    renderOverlayTop();
+    renderOverlayTop(false);
     scheduleSaveState();
   }
-  function renderOverlayTop() {
+  function applyOverlayTransform() {
+    if (!overlayStage) return;
+    overlayStage.style.transform = "translate(" + ov.tx + "px," + ov.ty + "px) scale(" + ov.scale + ")";
+    if (ovZoomLabel) ovZoomLabel.textContent = Math.round(ov.scale * 100) + "%";
+  }
+  function fitOverlay() {
+    if (!overlayStack.length || !overlayViewport) return;
+    var top = overlayStack[overlayStack.length - 1];
+    var f = findFrame(top.id);
+    if (!f) return;
+    var rect = overlayViewport.getBoundingClientRect();
+    var pad = 24;
+    var s = Math.min((rect.width - pad * 2) / f.width, (rect.height - pad * 2) / f.height, 1.5);
+    s = Math.max(0.05, s);
+    ov.scale = s;
+    ov.tx = (rect.width - f.width * s) / 2;
+    ov.ty = (rect.height - f.height * s) / 2;
+    top.ov = { scale: ov.scale, tx: ov.tx, ty: ov.ty };
+    applyOverlayTransform();
+  }
+  function overlayZoomAt(factor, cx, cy) {
+    if (!overlayStack.length || !overlayViewport) return;
+    var rect = overlayViewport.getBoundingClientRect();
+    if (cx === undefined) { cx = rect.width / 2; cy = rect.height / 2; }
+    var ns = Math.max(0.05, Math.min(8, ov.scale * factor));
+    var k = ns / ov.scale;
+    ov.tx = cx - (cx - ov.tx) * k;
+    ov.ty = cy - (cy - ov.ty) * k;
+    ov.scale = ns;
+    var top = overlayStack[overlayStack.length - 1];
+    top.ov = { scale: ov.scale, tx: ov.tx, ty: ov.ty };
+    applyOverlayTransform();
+  }
+  function setOverlayActual() {
+    if (!overlayStack.length || !overlayViewport) return;
+    var top = overlayStack[overlayStack.length - 1];
+    var f = findFrame(top.id);
+    if (!f) return;
+    var rect = overlayViewport.getBoundingClientRect();
+    ov.scale = 1;
+    ov.tx = (rect.width - f.width) / 2;
+    ov.ty = Math.max(12, (rect.height - f.height) / 2);
+    top.ov = { scale: ov.scale, tx: ov.tx, ty: ov.ty };
+    applyOverlayTransform();
+  }
+  function renderOverlayTop(resetView) {
     if (!overlayStack.length) {
       overlayBack.classList.remove("open");
-      overlayBox.querySelectorAll(".hotspot").forEach(function (el) { el.remove(); });
+      overlayStage.querySelectorAll(".hotspot").forEach(function (el) { el.remove(); });
+      overlayImg.removeAttribute("src");
       return;
     }
     var top = overlayStack[overlayStack.length - 1];
     var f = findFrame(top.id);
-    if (!f) { overlayStack.pop(); renderOverlayTop(); return; }
+    if (!f) { overlayStack.pop(); renderOverlayTop(resetView); return; }
     overlayBack.classList.add("open");
-    overlayBox.style.width = f.width + "px";
-    overlayBox.style.height = f.height + "px";
-    // Fit the overlay inside the viewport while keeping hotspot coordinates aligned with the frame
-    var maxW = Math.min(window.innerWidth * 0.92, 1040);
-    var maxH = window.innerHeight * 0.86;
-    var s = Math.min(1, maxW / f.width, maxH / f.height);
-    overlayBox.style.transform = "scale(" + s.toFixed(4) + ")";
+    if (overlayTitle) overlayTitle.textContent = f.name + " · " + f.width + "×" + f.height;
+    overlayStage.style.width = f.width + "px";
+    overlayStage.style.height = f.height + "px";
+    overlayImg.onerror = function () {
+      if (overlayImg.src.indexOf("frames-hd") !== -1) overlayImg.src = "./assets/frames/" + encodeURIComponent(f.file);
+    };
     overlayImg.src = "./assets/frames-hd/" + encodeURIComponent(f.file);
-    overlayImg.onerror = function () { overlayImg.src = "./assets/frames/" + encodeURIComponent(f.file); };
-    overlayBox.querySelectorAll(".hotspot").forEach(function (el) { el.remove(); });
+    overlayStage.querySelectorAll(".hotspot").forEach(function (el) { el.remove(); });
     top.hotspots.forEach(function (h) {
       var el = document.createElement("div");
       el.className = "hotspot";
       el.style.left = h.x + "px"; el.style.top = h.y + "px";
       el.style.width = h.w + "px"; el.style.height = h.h + "px";
       el.title = h.name || "hotspot";
+      var lbl = document.createElement("span");
+      lbl.className = "hotspot-label";
+      lbl.textContent = (h.name || "") + " → " + (h.acts || []).map(function (a) { return a.type === "closeOverlay" ? "tutup" : a.type; }).join(", ");
+      el.appendChild(lbl);
       el.addEventListener("click", function (ev) { ev.stopPropagation(); runHotspot(h); });
-      overlayBox.appendChild(el);
+      overlayStage.appendChild(el);
     });
+    if (resetView || !top.ov) fitOverlay();
+    else { ov = top.ov; applyOverlayTransform(); }
   }
   if (overlayBack) overlayBack.addEventListener("click", function (ev) {
     if (ev.target === overlayBack) closeAllOverlays();
   });
   document.getElementById("overlay-close").addEventListener("click", closeAllOverlays);
+  document.getElementById("ov-zin").addEventListener("click", function () { overlayZoomAt(1.25); });
+  document.getElementById("ov-zout").addEventListener("click", function () { overlayZoomAt(0.8); });
+  document.getElementById("ov-fit").addEventListener("click", fitOverlay);
+  document.getElementById("ov-actual").addEventListener("click", setOverlayActual);
+
+  // Overlay wheel zoom (plain wheel or ctrl+wheel) centered at cursor
+  if (overlayViewport) {
+    overlayViewport.addEventListener("wheel", function (ev) {
+      if (!overlayStack.length) return;
+      ev.preventDefault();
+      if (ev.shiftKey && !ev.ctrlKey && !ev.metaKey) {
+        ov.tx -= ev.deltaY;
+        applyOverlayTransform();
+        return;
+      }
+      var rect = overlayViewport.getBoundingClientRect();
+      var factor = ev.deltaY < 0 ? 1.15 : 0.87;
+      overlayZoomAt(factor, ev.clientX - rect.left, ev.clientY - rect.top);
+    }, { passive: false });
+
+    var ovPan = false, ovPanStart = null;
+    overlayViewport.addEventListener("pointerdown", function (ev) {
+      if (!overlayStack.length) return;
+      if (ev.target.closest(".hotspot")) return;
+      ovPan = true; ovPanStart = { x: ev.clientX, y: ev.clientY, tx: ov.tx, ty: ov.ty };
+      overlayViewport.classList.add("panning");
+      overlayViewport.setPointerCapture(ev.pointerId);
+    });
+    overlayViewport.addEventListener("pointermove", function (ev) {
+      if (!ovPan) return;
+      ov.tx = ovPanStart.tx + (ev.clientX - ovPanStart.x);
+      ov.ty = ovPanStart.ty + (ev.clientY - ovPanStart.y);
+      applyOverlayTransform();
+    });
+    var endOvPan = function () { ovPan = false; overlayViewport.classList.remove("panning"); };
+    overlayViewport.addEventListener("pointerup", endOvPan);
+    overlayViewport.addEventListener("pointercancel", endOvPan);
+    overlayViewport.addEventListener("dblclick", function (ev) {
+      if (!overlayStack.length || ev.target.closest(".hotspot")) return;
+      if (Math.abs(ov.scale - 1) < 0.03) fitOverlay(); else setOverlayActual();
+    });
+  }
 
   // ---------- Pan & Zoom ----------
   function applyView() {
@@ -368,21 +491,26 @@
       if (overlayStack.length) { closeAllOverlays(); return; }
       return;
     }
+    if (overlayStack.length) return; // overlay open: ignore frame stepping shortcuts
     if (ev.key === "ArrowRight" || ev.key === " " || ev.key === "n" || ev.key === "N") {
       ev.preventDefault(); stepFrame(1); return;
     }
     if (ev.key === "ArrowLeft") { ev.preventDefault(); stepFrame(-1); return; }
     if (ev.key === "r" || ev.key === "R") { ev.preventDefault(); fitToStage(); return; }
-    if (ev.key === "+" || ev.key === "=") { zoomAt(1.2); return; }
-    if (ev.key === "-") { zoomAt(0.83); return; }
+    if (ev.key === "+" || ev.key === "=") { if (overlayStack.length) { overlayZoomAt(1.2); } else { zoomAt(1.2); } return; }
+    if (ev.key === "-") { if (overlayStack.length) { overlayZoomAt(0.83); } else { zoomAt(0.83); } return; }
+    if (ev.key === "0") { if (overlayStack.length) { fitOverlay(); return; } }
     if (ev.key === "h" || ev.key === "H") { hintsBtn.click(); return; }
   });
   function stepFrame(delta) {
+    var list = activePage === "all" ? FRAME_LIST : pageList();
+    if (!list.length) list = FRAME_LIST;
     var idx = -1;
-    for (var i = 0; i < FRAME_LIST.length; i++) { if (String(FRAME_LIST[i].id) === String(currentId)) { idx = i; break; } }
-    if (idx < 0) return;
-    var t = Math.max(0, Math.min(FRAME_LIST.length - 1, idx + delta));
-    renderFrame(String(FRAME_LIST[t].id), { fit: true });
+    for (var i = 0; i < list.length; i++) { if (String(list[i].id) === String(currentId)) { idx = i; break; } }
+    if (idx < 0) { renderFrame(String(list[0].id), { fit: true }); return; }
+    var t = Math.max(0, Math.min(list.length - 1, idx + delta));
+    if (t === idx) return;
+    renderFrame(String(list[t].id), { fit: true });
   }
 
   // ---------- Init ----------
