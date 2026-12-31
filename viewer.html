@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PAIISOL Viewer — Live</title>
+<title>PAIISOL Viewer — Live r49</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; overflow: hidden; font-family: system-ui, sans-serif; }
@@ -15,73 +15,23 @@
   #bar .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
     background: #4ade80; margin-right: 6px; animation: pulse 2s infinite; }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
-  #bar button {
-    background: #0D99FF; color: #fff; border: none; border-radius: 6px;
+  #bar a {
+    background: #0D99FF; color: #fff; border: none; border-radius: 6px; text-decoration: none;
     padding: 4px 12px; font-size: 11px; cursor: pointer; margin-left: 8px;
   }
-  #bar button:hover { background: #0a7fd6; }
-  #frame { width: 100%; height: calc(100% - 38px); margin-top: 38px; border: none; }
-  #status { opacity: 0.8; }
+  #bar a:hover { background: #0a7fd6; }
+  #frame { width: 100%; height: calc(100% - 38px); margin-top: 38px; border: none; background: #1e1e1e; }
 </style>
 </head>
 <body>
 <div id="bar">
-  <span><span class="dot"></span>PAIISOL Service Hub — Live Viewer</span>
+  <span><span class="dot"></span>PAIISOL Service Hub r49 — Live Viewer</span>
   <span>
-    <button id="btn-present" title="Mode presentasi: klik-klik prototype seperti aplikasi asli">Mode Presentasi</button>
-    <button id="btn-editor" title="Mode editor: zoom & scroll bebas melihat semua halaman">Mode Editor</button>
-    <span id="status">Memuat…</span>
+    <a href="./player.html">Mode Presentasi</a>
+    <a href="./run.html">Mode Editor</a>
+    <a href="./index.html">Beranda</a>
   </span>
 </div>
-<iframe id="frame" src="about:blank"></iframe>
-<script>
-(function () {
-  var REPO = "arifariow/MyFigcraft";
-  var FILE = "projects/PAIISOL-Service-Hub.figcraft";
-  var POLL_SECONDS = 60;
-  var frame = document.getElementById("frame");
-  var status = document.getElementById("status");
-  var lastSha = localStorage.getItem("paiisol_sha") || "";
-  var mode = localStorage.getItem("paiisol_mode") || "present";
-
-  function loadFrame(sha) {
-    // #present= memuat file dan langsung menampilkannya.
-    // Halaman berprototype bisa di-play; halaman tanpa prototype tampil sebagai gambar statis.
-    frame.src = "./index.html#present=" + FILE + "?v=" + sha;
-  }
-
-  function check() {
-    fetch("https://api.github.com/repos/" + REPO + "/commits?per_page=1", {
-      cache: "no-store"
-    }).then(function (r) { return r.json(); }).then(function (data) {
-      var sha = data[0] && data[0].sha;
-      if (!sha) { status.textContent = "Gagal cek update"; return; }
-      if (sha !== lastSha) {
-        var isNew = lastSha !== "";
-        lastSha = sha;
-        localStorage.setItem("paiisol_sha", sha);
-        loadFrame(sha);
-        status.textContent = isNew
-          ? "Update baru dimuat — " + new Date().toLocaleTimeString("id-ID")
-          : "Live — cek update tiap " + POLL_SECONDS + "s";
-      } else {
-        status.textContent = "Live — cek update tiap " + POLL_SECONDS + "s";
-      }
-    }).catch(function () {
-      status.textContent = "Offline — coba lagi…";
-    });
-  }
-
-  document.getElementById("btn-present").onclick = function () {
-    mode = "present"; localStorage.setItem("paiisol_mode", mode); loadFrame(lastSha || "init");
-  };
-  document.getElementById("btn-editor").onclick = function () {
-    mode = "editor"; localStorage.setItem("paiisol_mode", mode); loadFrame(lastSha || "init");
-  };
-
-  check();
-  setInterval(check, POLL_SECONDS * 1000);
-})();
-</script>
+<iframe id="frame" src="./editor/index.html#present=../projects/PAIISOL-Service-Hub-r49.figcraft" title="PAIISOL Service Hub r49"></iframe>
 </body>
 </html>

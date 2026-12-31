@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About — Unofficial FigCraft Online &amp; MyFigcraft — FigCraft Online</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
+  <link rel="stylesheet" href="./assets/site.css">
+  <script>(function(){try{var t=localStorage.getItem("theme")||"light";if(t==="system")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t==="dark")document.documentElement.classList.add("dark");document.documentElement.style.colorScheme=t;}catch(e){}})();</script>
+</head>
+<body>
+  <header class="site-header"><div class="inner">
+    <a class="brand" href="./index.html"><img src="./assets/logo.svg" alt="FigCraft" width="28" height="28"><span>FigCraft Online</span></a>
+    <span class="badge-unofficial">Unofficial · MyFigcraft</span>
+    <nav class="nav-main"><a href="./templates.html">Templates</a><a href="./guides.html">Guides</a><a href="./download.html">Download</a><a href="./about.html" class="active">About</a></nav>
+    <div class="header-right">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m12.72-12.72 1.41-1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+      <a class="btn btn-primary btn-sm" href="./run.html">Open editor</a>
+    </div>
+  </div></header>
+
+  <main class="section" style="margin-top:32px">
+    <span class="eyebrow">About</span>
+    <h1 class="section-title">About This Unofficial Community Site</h1>
+    <p class="section-sub">Clone statis figcraft.net oleh <strong>MyFigcraft</strong> — meng-host build web resmi FigCraft v0.21.0 tanpa modifikasi, plus runner untuk proyek <strong>PAIISOL Service Hub r49</strong>.</p>
+
+    <div class="note" style="margin-top:24px">
+      <strong>Independence:</strong> Situs ini adalah host komunitas tidak resmi dan bukan bagian dari, tidak disponsori, tidak didukung oleh ArtCraft (<a href="https://getartcraft.com" target="_blank" rel="noopener" style="color:var(--brand-ink)">getartcraft.com</a>) maupun Figma, Inc.
+    </div>
+
+    <section class="section" style="margin-top:48px">
+      <div class="two-col">
+        <div>
+          <span class="eyebrow">What we host</span>
+          <h2 class="section-title" style="font-size:28px">Build resmi, tanpa diubah</h2>
+        </div>
+        <div class="prose">
+          <p>Kami menyajikan <strong>unmodified official FigCraft web build</strong> dari GitHub Release <code>storytold/figcraft</code> v0.21.0 di folder <code>/editor/</code>. Lisensi dan notices ikut disertakan: <code>LICENSE-MIT</code>, <code>LICENSE-APACHE</code>, <code>NOTICE</code>.</p>
+          <p>MyFigcraft menambahkan halaman pembungkus ala figcraft.net (beranda, Templates, Guides, Download, About), plus halaman <a href="./run.html">Run</a> yang memakai protokol host-bridge resmi <code>?host=parent</code> untuk membuka file <code>projects/PAIISOL-Service-Hub-r49.figcraft</code> langsung ke editor, dan <a href="./player.html">Player</a> untuk memutar 46 flow prototipe lewat <code>#present=</code>.</p>
+          <p>Tidak ada file yang diunggah oleh situs ini. Editor berjalan sepenuhnya di perangkat Anda memakai WebAssembly + WebGPU/WebGL2.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="margin-top:48px">
+      <span class="eyebrow">PAIISOL r49</span>
+      <h2 class="section-title" style="font-size:28px">Tentang proyek PAIISOL Service Hub r49</h2>
+      <div class="grid-3 section-mt">
+        <div class="card"><h3>File</h3><p><code>projects/PAIISOL-Service-Hub-r49.figcraft</code> — 5.9 MB, format <code>.figcraft</code> (ZIP berisi <code>document.json</code> + 35 gambar).</p></div>
+        <div class="card"><h3>Isi</h3><p>3 halaman: <code>01 · Screens</code> (57 top-level frame), <code>02 · Design system</code>, <code>03 · Wireflow</code>. Total 4.983 node, 5 style, 31 variabel.</p></div>
+        <div class="card"><h3>Prototipe</h3><p>46 flow di halaman Screens, 820 interaksi, 1.000 aksi prototipe (navigate, openOverlay, changeTo, dll).</p></div>
+        <div class="card"><h3>Sumber</h3><p>Diambil dari <code>C:\Users\LENOVO\Documents\PIIIP\PAIISOL-Service-Hub-r49.figcraft</code> (versi 31 Des 2026 13:26, dedup r49).</p></div>
+        <div class="card"><h3>Cara jalan</h3><p><a href="./run.html" style="color:var(--brand-ink)">Run</a> mengirim byte file ke iframe editor lewat pesan resmi <code>figcraft:open</code>. Simpan hasil edit (Ctrl+S) menghasilkan pesan <code>figcraft:save</code> yang bisa diunduh ulang.</p></div>
+        <div class="card"><h3>Presentasi</h3><p><a href="./player.html" style="color:var(--brand-ink)">Player</a> memakai <code>editor/index.html#present=…&amp;start=…</code> untuk memutar prototipe r49 layar penuh.</p></div>
+      </div>
+    </section>
+
+    <section class="section" style="margin-top:48px">
+      <span class="eyebrow">Credit</span>
+      <h2 class="section-title" style="font-size:28px">Who makes what</h2>
+      <div class="prose" style="margin-top:16px">
+        <p><strong>FigCraft</strong> dibuat oleh tim ArtCraft dan kontributor di bawah lisensi MIT OR Apache-2.0. Proyek resmi: <a href="https://github.com/storytold/figcraft" target="_blank" rel="noopener" style="color:var(--brand-ink)">github.com/storytold/figcraft</a> · <a href="https://getartcraft.com/apps/figcraft" target="_blank" rel="noopener" style="color:var(--brand-ink)">getartcraft.com/apps/figcraft</a>.</p>
+        <p><strong>figcraft.net</strong> adalah host komunitas independen asli yang menjadi referensi tampilan situs ini. <strong>MyFigcraft</strong> (<a href="https://github.com/arifariow/MyFigcraft" target="_blank" rel="noopener" style="color:var(--brand-ink)">github.com/arifariow/MyFigcraft</a>) adalah clone statis oleh <code>arifariow</code> yang meng-host build resmi dan proyek PAIISOL Service Hub.</p>
+        <p>Figma adalah merek dagang Figma, Inc. Situs ini tidak berafiliasi dengan Figma, Inc.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-legal" style="margin-top:0;border-top:0">FigCraft Online adalah situs komunitas independen (clone statis oleh MyFigcraft). Tidak berafiliasi dengan ArtCraft atau Figma, Inc. FigCraft MIT OR Apache-2.0. Figma merek dagang Figma, Inc. © 2026.</div></footer>
+  <script src="./assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download FigCraft — Desktop, CLI, Server &amp; Web — FigCraft Online</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
+  <link rel="stylesheet" href="./assets/site.css">
+  <script>(function(){try{var t=localStorage.getItem("theme")||"light";if(t==="system")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t==="dark")document.documentElement.classList.add("dark");document.documentElement.style.colorScheme=t;}catch(e){}})();</script>
+</head>
+<body>
+  <header class="site-header"><div class="inner">
+    <a class="brand" href="./index.html"><img src="./assets/logo.svg" alt="FigCraft" width="28" height="28"><span>FigCraft Online</span></a>
+    <span class="badge-unofficial">Unofficial · MyFigcraft</span>
+    <nav class="nav-main"><a href="./templates.html">Templates</a><a href="./guides.html">Guides</a><a href="./download.html" class="active">Download</a><a href="./about.html">About</a></nav>
+    <div class="header-right">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m12.72-12.72 1.41-1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+      <a class="btn btn-primary btn-sm" href="./run.html">Open editor</a>
+    </div>
+  </div></header>
+
+  <main class="section" style="margin-top:32px">
+    <span class="eyebrow">Download</span>
+    <h1 class="section-title">Download FigCraft</h1>
+    <p class="section-sub">FigCraft desktop app gratis untuk macOS, Windows, Linux, dan FreeBSD — plus <code>figcraft-cli</code> dan <code>figcraft-server</code> untuk kolaborasi mandiri. Semua tautan mengarah langsung ke rilis resmi GitHub <code>storytold/figcraft</code>.</p>
+
+    <div class="note">
+      Ingin langsung mencoba di browser? <a href="./run.html" style="color:var(--brand-ink)">Buka FigCraft Online</a> atau jalankan prototipe <a href="./player.html" style="color:var(--brand-ink)">PAIISOL Service Hub r49</a> tanpa install.
+    </div>
+
+    <div id="release-meta" class="paiisol-meta" style="margin-top:20px">
+      <span class="pill-meta">Versi rilis: <strong id="rel-version">memuat…</strong></span>
+      <span class="pill-meta">Tanggal: <strong id="rel-date">—</strong></span>
+      <a class="pill-meta" id="rel-checksums" href="https://github.com/storytold/figcraft/releases/latest/download/SHA256SUMS.txt" target="_blank" rel="noopener">🔐 SHA256SUMS.txt</a>
+      <a class="pill-meta" id="rel-page" href="https://github.com/storytold/figcraft/releases" target="_blank" rel="noopener">📦 GitHub Releases</a>
+    </div>
+
+    <div id="download-groups" class="download-list">
+      <div class="download-item"><code>Windows (x64 / ARM64)</code><span>memuat rilis terbaru…</span></div>
+      <div class="download-item"><code>macOS (universal)</code><span>memuat rilis terbaru…</span></div>
+      <div class="download-item"><code>Linux (AppImage / .deb / .rpm / Flatpak)</code><span>memuat rilis terbaru…</span></div>
+      <div class="download-item"><code>FreeBSD (x86_64 / aarch64)</code><span>memuat rilis terbaru…</span></div>
+      <div class="download-item"><code>Web build (figcraft-web-*.zip)</code><span>dipakai oleh situs ini di folder <code>editor/</code></span></div>
+    </div>
+
+    <section class="section" style="margin-top:56px">
+      <h2 class="section-title" style="font-size:26px">Cara install singkat</h2>
+      <div class="grid-2 section-mt">
+        <div class="card">
+          <h3>Windows</h3>
+          <p>Unduh <code>.msi</code> yang sesuai (x64 untuk hampir semua PC Intel/AMD; ARM64 untuk Snapdragon; portable <code>.zip</code> jika tak ingin install).</p>
+        </div>
+        <div class="card">
+          <h3>macOS</h3>
+          <p>Unduh <code>.dmg</code> universal, buka, dan seret FigCraft ke Applications. Rilis resmi sudah di-sign dan notarized.</p>
+        </div>
+        <div class="card">
+          <h3>Linux</h3>
+          <p><code>AppImage</code>: <code>chmod +x figcraft-*.AppImage</code> lalu jalankan. Atau pakai <code>.deb</code>, <code>.rpm</code>, atau <code>.flatpak</code>.</p>
+        </div>
+        <div class="card">
+          <h3>FreeBSD</h3>
+          <p>Ekstrak tarball <code>x86_64</code> lalu jalankan binary <code>figcraft</code> di dalamnya.</p>
+        </div>
+      </div>
+      <div class="note">
+        <strong>Verifikasi unduhan:</strong> bandingkan SHA-256 dengan <code>SHA256SUMS.txt</code> dari rilis yang sama. Di Windows jalankan <code>certutil -hashfile &lt;file&gt; SHA256</code>; di macOS/Linux jalankan <code>shasum -a 256 &lt;file&gt;</code>. Situs ini tidak pernah meng-host atau memodifikasi installer.
+      </div>
+    </section>
+
+    <section class="section" style="margin-top:56px">
+      <h2 class="section-title" style="font-size:26px">Pakai figcraft-cli &amp; figcraft-server</h2>
+      <div class="code-block"># Headless: render dan export
+figcraft-cli render landing.figcraft -o landing.png --scale 2
+figcraft-cli export landing.figcraft -o out/ --format svg
+
+# Inspect file .figcraft (contoh PAIISOL r49)
+figcraft-cli info projects/PAIISOL-Service-Hub-r49.figcraft
+
+# Jalankan MCP server untuk agen AI
+figcraft-cli mcp --headless --automation-read-root . --automation-write-root .</div>
+      <p class="note">Pakai <code>figcraft-server</code> (Linux x86_64/aarch64) untuk kolaborasi tim mandiri — lihat <a href="https://github.com/storytold/figcraft/blob/main/docs/server.md" target="_blank" rel="noopener" style="color:var(--brand-ink)">docs/server.md</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-legal" style="margin-top:0;border-top:0">FigCraft Online adalah situs komunitas independen (clone statis oleh MyFigcraft). Tidak berafiliasi dengan ArtCraft atau Figma, Inc. FigCraft MIT OR Apache-2.0. Figma merek dagang Figma, Inc. © 2026.</div></footer>
+  <script src="./assets/site.js"></script>
+  <script>
+    (function () {
+      var groupsEl = document.getElementById("download-groups");
+      function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.round(n / 1024) + " KB"; }
+      function classify(name) {
+        if (name.startsWith("figcraft-server-")) return "Server (figcraft-server)";
+        if (name.startsWith("figcraft-cli-")) return "CLI / MCP";
+        if (name.startsWith("figcraft-web-")) return "Web build";
+        if (name.includes("windows")) return "Windows";
+        if (name.includes("macos")) return "macOS";
+        if (name.includes("linux")) return "Linux";
+        if (name.includes("freebsd")) return "FreeBSD";
+        return "Other";
+      }
+      function goodAsset(name) {
+        return /\.(msi|zip|dmg|AppImage|deb|rpm|flatpak|tar\.gz|pkg\.tar\.zst|tar\.xz)$/.test(name) && !name.includes(".zsync");
+      }
+      fetch("https://api.github.com/repos/storytold/figcraft/releases/latest", { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (rel) {
+          document.getElementById("rel-version").textContent = rel.tag_name || rel.name || "—";
+          document.getElementById("rel-date").textContent = (rel.published_at || "").slice(0, 10) || "—";
+          if (rel.html_url) document.getElementById("rel-page").href = rel.html_url;
+          if (rel.tag_name) {
+            document.getElementById("rel-checksums").href = "https://github.com/storytold/figcraft/releases/download/" + rel.tag_name + "/SHA256SUMS.txt";
+          }
+          var buckets = {};
+          (rel.assets || []).filter(function (a) { return goodAsset(a.name); }).forEach(function (a) {
+            var g = classify(a.name);
+            (buckets[g] = buckets[g] || []).push(a);
+          });
+          var order = ["Windows", "macOS", "Linux", "FreeBSD", "CLI / MCP", "Server (figcraft-server)", "Web build", "Other"];
+          var html = "";
+          order.forEach(function (key) {
+            var list = buckets[key];
+            if (!list || !list.length) return;
+            list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+            html += '<div class="card" style="grid-column:1/-1"><h3>' + key + '</h3><div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">';
+            list.forEach(function (a) {
+              html += '<div class="download-item" style="padding:12px 14px"><div><a href="' + a.browser_download_url + '" target="_blank" rel="noopener" style="color:var(--brand-ink);font-weight:500">' + a.name + '</a><br><span>' + fmtSize(a.size) + '</span></div><a class="btn btn-outline btn-sm" href="' + a.browser_download_url + '" target="_blank" rel="noopener">Download</a></div>';
+            });
+            html += '</div></div>';
+          });
+          groupsEl.innerHTML = html || '<div class="download-item"><code>Assets</code><span>Daftar asset gagal dibaca — buka GitHub Releases.</span></div>';
+          groupsEl.style.display = "grid";
+        })
+        .catch(function (e) {
+          groupsEl.innerHTML = '<div class="download-item"><code>GitHub API tidak terjangkau</code><span>Buka langsung <a href="https://github.com/storytold/figcraft/releases" target="_blank" rel="noopener" style="color:var(--brand-ink)">GitHub Releases</a> untuk semua installer.</span></div>';
+        });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PAIISOL Service Hub r49 — Presentasi Prototipe</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
+  <link rel="stylesheet" href="./assets/site.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme") || "light";
+        if (t === "system") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        if (t === "dark") document.documentElement.classList.add("dark");
+        document.documentElement.style.colorScheme = t;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="runner-shell">
+    <div class="runner-bar">
+      <a class="brand" href="./index.html"><img src="./assets/logo.svg" alt="FigCraft"><span>PAIISOL Service Hub r49 · Presenter</span></a>
+      <div class="controls">
+        <select id="flow-select" aria-label="Pilih flow"></select>
+        <button class="btn btn-brand btn-sm" id="btn-play" type="button">Putar Flow</button>
+        <a class="btn btn-outline btn-sm" href="./run.html">Buka di Editor</a>
+        <a class="btn btn-ghost btn-sm" href="./index.html">Beranda</a>
+      </div>
+    </div>
+    <div class="runner-frame">
+      <iframe id="present-frame" title="PAIISOL Service Hub r49 Prototype" allow="fullscreen"></iframe>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Relative to ./editor/index.html — resolves to /projects/PAIISOL-Service-Hub-r49.figcraft
+      // on the same origin (works on GitHub Pages and localhost).
+      var PRESENT_PATH = "../projects/PAIISOL-Service-Hub-r49.figcraft";
+      var BASE = new URL("./editor/index.html", window.location.href).href;
+      var frame = document.getElementById("present-frame");
+      var sel = document.getElementById("flow-select");
+      var playBtn = document.getElementById("btn-play");
+
+      function load(startId) {
+        var hash = "present=" + PRESENT_PATH + (startId ? "&start=" + encodeURIComponent(startId) : "");
+        frame.src = BASE + "#" + hash;
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      var initialStart = params.get("start") || "";
+
+      fetch("./flows.json", { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (flows) {
+          var all = document.createElement("option");
+          all.value = "";
+          all.textContent = "— Mulai dari awal (flow pertama) —";
+          sel.appendChild(all);
+          (flows || []).forEach(function (f) {
+            var o = document.createElement("option");
+            o.value = f.start;
+            o.textContent = f.name + "  (" + f.frameName + ")";
+            sel.appendChild(o);
+          });
+          if (initialStart) sel.value = initialStart;
+          load(initialStart);
+          playBtn.addEventListener("click", function () {
+            load(sel.value);
+          });
+          sel.addEventListener("change", function () {
+            load(sel.value);
+          });
+        })
+        .catch(function () {
+          load(initialStart);
+        });
+    })();
+  </script>
+</body>
+</html>

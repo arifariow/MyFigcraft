@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Run PAIISOL Service Hub r49 — FigCraft Online</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
+  <link rel="stylesheet" href="./assets/site.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme") || "light";
+        if (t === "system") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        if (t === "dark") document.documentElement.classList.add("dark");
+        document.documentElement.style.colorScheme = t;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="runner-shell">
+    <div class="runner-bar">
+      <a class="brand" href="./index.html"><img src="./assets/logo.svg" alt="FigCraft"><span>PAIISOL Service Hub r49 · Editor</span></a>
+      <span class="runner-status" id="status">Memuat file r49…</span>
+      <div class="controls">
+        <a class="btn btn-outline btn-sm" href="./player.html">Mode Presentasi</a>
+        <a class="btn btn-outline btn-sm" id="btn-download-saved" href="./projects/PAIISOL-Service-Hub-r49.figcraft" download hidden>Unduh hasil edit (.figcraft)</a>
+        <button class="btn btn-brand btn-sm" id="btn-reload" type="button">Muat ulang r49</button>
+        <a class="btn btn-ghost btn-sm" href="./index.html">Beranda</a>
+      </div>
+    </div>
+    <div class="runner-frame">
+      <iframe id="editor-frame" title="FigCraft editor host" src="./editor/index.html?host=parent&amp;save=managed" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var REPO_FILE = "./projects/PAIISOL-Service-Hub-r49.figcraft";
+      var FILE_NAME = "PAIISOL-Service-Hub-r49.figcraft";
+      var frame = document.getElementById("editor-frame");
+      var status = document.getElementById("status");
+      var dlBtn = document.getElementById("btn-download-saved");
+      var reloadBtn = document.getElementById("btn-reload");
+      var r49Bytes = null;
+      var lastBlobUrl = null;
+      var saveCounter = 0;
+
+      function setStatus(text) { status.textContent = text; }
+
+      function fetchR49() {
+        setStatus("Mengunduh PAIISOL-Service-Hub-r49.figcraft…");
+        return fetch(REPO_FILE, { cache: "no-store" })
+          .then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.arrayBuffer();
+          })
+          .then(function (buf) {
+            r49Bytes = buf;
+            setStatus("r49 siap (" + (buf.byteLength / 1048576).toFixed(1) + " MB) — menunggu editor…");
+            return buf;
+          });
+      }
+
+      function postHostHello() {
+        if (!frame.contentWindow) return;
+        frame.contentWindow.postMessage({
+          type: "figcraft:host",
+          version: "1",
+          handoff: false,
+          export: true
+        }, window.location.origin);
+      }
+
+      function sendOpen() {
+        if (!r49Bytes || !frame.contentWindow) return;
+        postHostHello();
+        // Pass a slice so the cached r49Bytes stays reusable for reloads.
+        var copy = new Uint8Array(r49Bytes.slice(0));
+        frame.contentWindow.postMessage({
+          type: "figcraft:open",
+          name: FILE_NAME,
+          bytes: copy
+        }, window.location.origin);
+        setStatus("PAIISOL-Service-Hub-r49 dibuka di editor");
+      }
+
+      function triggerDownload(name, buffer) {
+        if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+        var blob = new Blob([buffer], { type: "application/octet-stream" });
+        lastBlobUrl = URL.createObjectURL(blob);
+        var outName = name || FILE_NAME;
+
+        // Keep a persistent button as backup.
+        if (dlBtn) {
+          dlBtn.href = lastBlobUrl;
+          dlBtn.download = outName;
+          dlBtn.textContent = "Unduh " + outName;
+          dlBtn.hidden = false;
+        }
+
+        // Trigger automatic browser download like the standalone editor would.
+        try {
+          var a = document.createElement("a");
+          a.href = lastBlobUrl;
+          a.download = outName;
+          a.style.display = "none";
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () { a.remove(); }, 1000);
+        } catch (e) {}
+      }
+
+      window.addEventListener("message", function (ev) {
+        if (ev.origin !== window.location.origin) return;
+        if (ev.source !== frame.contentWindow) return;
+        var d = ev.data;
+        if (!d || typeof d.type !== "string") return;
+
+        if (d.type === "figcraft:ready") {
+          setStatus("Editor siap — membuka r49…");
+          postHostHello();
+          if (r49Bytes) sendOpen();
+          else fetchR49().then(sendOpen).catch(function (e) { setStatus("Gagal memuat r49: " + e.message); });
+          return;
+        }
+        if (d.type === "figcraft:dirty") {
+          setStatus(d.dirty ? "Ada perubahan belum disimpan" : "Semua perubahan tersimpan");
+          return;
+        }
+        if (d.type === "figcraft:save") {
+          var raw = d.bytes;
+          var bytes = null;
+          if (raw instanceof ArrayBuffer) bytes = raw;
+          else if (raw && typeof raw.byteLength === "number") bytes = raw.buffer ? raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) : raw;
+          if (!bytes) return;
+          var outName = d.name || FILE_NAME;
+          triggerDownload(outName, bytes);
+          saveToIndexedDb(outName, bytes);
+          // Host confirms the save so managed saves clear the dirty flag.
+          if (d.id) {
+            frame.contentWindow.postMessage({ type: "figcraft:saved", id: d.id }, window.location.origin);
+          }
+          setStatus(d.export ? "Ekspor siap: " + outName : "Tersimpan: " + outName);
+          return;
+        }
+        if (d.type === "figcraft:failed") {
+          setStatus("Editor error: " + (d.error || "tidak diketahui"));
+          return;
+        }
+      });
+
+      function saveToIndexedDb(name, buffer) {
+        try {
+          if (!window.indexedDB) return;
+          var req = indexedDB.open("myfigcraft-paiisol", 1);
+          req.onupgradeneeded = function () {
+            var db = req.result;
+            if (!db.objectStoreNames.contains("files")) db.createObjectStore("files");
+          };
+          req.onsuccess = function () {
+            try {
+              var db = req.result;
+              var tx = db.transaction("files", "readwrite");
+              tx.objectStore("files").put({ name: name, savedAt: Date.now(), bytes: buffer }, name);
+            } catch (e) {}
+          };
+        } catch (e) {}
+      }
+
+      reloadBtn.addEventListener("click", function () {
+        saveCounter++;
+        postHostHello();
+        fetchR49().then(sendOpen).catch(function (e) { setStatus("Gagal muat ulang: " + e.message); });
+      });
+
+      // Prefetch r49 while the editor loads.
+      fetchR49().catch(function (e) { setStatus("Gagal memuat r49: " + e.message); });
+
+      // Safety: if the editor is already ready before our script attached, ask it to re-announce by reloading once.
+      setTimeout(function () {
+        if (!r49Bytes) return;
+        // If nothing happened after 20s, still push host hello + open (usable once wasm bridge listens).
+        if (status.textContent.indexOf("dibuka") === -1 && status.textContent.indexOf("siap") === -1) {
+          sendOpen();
+        }
+      }, 20000);
+    })();
+  </script>
+</body>
+</html>

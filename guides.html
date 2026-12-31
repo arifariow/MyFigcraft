@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FigCraft Guides &amp; Tutorials — FigCraft Online</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
+  <link rel="stylesheet" href="./assets/site.css">
+  <script>(function(){try{var t=localStorage.getItem("theme")||"light";if(t==="system")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t==="dark")document.documentElement.classList.add("dark");document.documentElement.style.colorScheme=t;}catch(e){}})();</script>
+</head>
+<body>
+  <header class="site-header"><div class="inner">
+    <a class="brand" href="./index.html"><img src="./assets/logo.svg" alt="FigCraft" width="28" height="28"><span>FigCraft Online</span></a>
+    <span class="badge-unofficial">Unofficial · MyFigcraft</span>
+    <nav class="nav-main"><a href="./templates.html">Templates</a><a href="./guides.html" class="active">Guides</a><a href="./download.html">Download</a><a href="./about.html">About</a></nav>
+    <div class="header-right">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m12.72-12.72 1.41-1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+      <a class="btn btn-primary btn-sm" href="./run.html">Open editor</a>
+    </div>
+  </div></header>
+
+  <main class="section" style="margin-top:32px">
+    <span class="eyebrow">Learn FigCraft</span>
+    <h1 class="section-title">FigCraft guides &amp; tutorials</h1>
+    <p class="section-sub">Plain-English help for FigCraft, the free open-source Figma alternative: what it can do today, how it compares, moving your Figma work over, and designing with AI agents.</p>
+
+    <div class="grid-3 section-mt">
+      <article class="tpl-card"><img src="./assets/images/hero.webp" alt="" loading="lazy"><div class="body"><p class="label-mono">Getting started · 2 min</p><h3>What Is FigCraft? The Free Open-Source Figma Alternative</h3><p>FigCraft explained: a free, offline-first UI design tool with Figma's frames, auto layout, components, variables and prototypes. What works today and how to try it online.</p><a href="./run.html">Coba langsung →</a></div></article>
+      <article class="tpl-card"><img src="./assets/images/devmode.webp" alt="" loading="lazy"><div class="body"><p class="label-mono">Tutorials · 2 min</p><h3>FigCraft Not Working? Fixes for Loading, Install and Files</h3><p>Fix common FigCraft problems: the web editor won't load or shows a blank canvas, WebGPU and WebGL2 errors, installing on Windows/macOS/Linux, and opening/saving files.</p><a href="./run.html">Pakai ?webgl jika GPU bermasalah →</a></div></article>
+      <article class="tpl-card"><img src="./assets/images/vectors.webp" alt="" loading="lazy"><div class="body"><p class="label-mono">AI &amp; automation · 5 min</p><h3>FigCraft CLI Guide (2026): Headless Render, Export &amp; CI Commands</h3><p>Referensi <code>figcraft-cli</code>: inspect <code>.figcraft</code>, batch-export PNG/SVG/PDF/Penpot/Android XML, render deterministik, dan MCP.</p><a href="./download.html">Unduh CLI →</a></div></article>
+      <article class="tpl-card"><img src="./assets/images/components.webp" alt="" loading="lazy"><div class="body"><p class="label-mono">AI &amp; automation · 5 min</p><h3>FigCraft Plugins Guide (2026): Sandboxed WASM Plugins &amp; Widgets</h3><p>Cara kerja plugin wasmi WebAssembly, manifest permissions, undo atomik, widget canvas, dan team directories.</p><a href="https://github.com/storytold/figcraft/tree/main/plugins" target="_blank" rel="noopener">Lihat plugin →</a></div></article>
+      <article class="tpl-card"><img src="./assets/images/prototype.webp" alt="" loading="lazy"><div class="body"><p class="label-mono">AI &amp; automation · 2 min</p><h3>FigCraft MCP: Let Claude Design Screens in FigCraft</h3><p>Setup MCP server FigCraft dengan Claude Code / Claude Desktop, headless atau attach ke app berjalan lewat <code>--control 7979</code>.</p><a href="https://github.com/storytold/figcraft/blob/main/docs/mcp.md" target="_blank" rel="noopener">Baca docs MCP →</a></div></article>
+      <article class="tpl-card"><img src="./assets/images/glass.webp" alt="" loading="lazy"><div class="body"><p class="label-mono">Release notes · 2 min</p><h3>FigCraft Changelog: Every Release Explained</h3><p>Riwayat rilis FigCraft dari 0.2.0 sampai 0.21.0: fitur baru, tanggal rilis, dan link ke catatan resmi.</p><a href="https://github.com/storytold/figcraft/releases" target="_blank" rel="noopener">Changelog resmi →</a></div></article>
+    </div>
+
+    <div class="note">
+      <strong>PAIISOL r49 khusus di MyFigcraft:</strong> pakai <a href="./run.html" style="color:var(--brand-ink)">Run</a> untuk membuka <code>PAIISOL-Service-Hub-r49.figcraft</code> di editor resmi lewat host-bridge <code>?host=parent</code>, atau <a href="./player.html" style="color:var(--brand-ink)">Player</a> untuk memutar 46 flow prototipe dengan <code>#present=</code>.
+    </div>
+  </main>
+
+  <footer class="site-footer"><div class="footer-legal" style="margin-top:0;border-top:0">FigCraft Online adalah situs komunitas independen (clone statis oleh MyFigcraft). Tidak berafiliasi dengan ArtCraft atau Figma, Inc. FigCraft MIT OR Apache-2.0. Figma merek dagang Figma, Inc. © 2026.</div></footer>
+  <script src="./assets/site.js"></script>
+</body>
+</html>
