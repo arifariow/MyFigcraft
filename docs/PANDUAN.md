@@ -6,13 +6,13 @@ Situs ini adalah clone statis `figcraft.net` yang meng-host build web resmi FigC
 
 | Tujuan | URL |
 | :--- | :--- |
-| Beranda | https://arifariow.github.io/MyFigcraft/ |
-| Jalankan r49 di Editor | https://arifariow.github.io/MyFigcraft/run.html |
-| Presentasi Prototipe (46 flow) | https://arifariow.github.io/MyFigcraft/player.html |
-| Galeri 56 frame r49 | https://arifariow.github.io/MyFigcraft/frames.html |
-| Viewer live | https://arifariow.github.io/MyFigcraft/viewer.html |
-| Editor resmi kosong (all-files) | https://arifariow.github.io/MyFigcraft/editor/index.html |
-| File r49 (.figcraft) | https://arifariow.github.io/MyFigcraft/projects/PAIISOL-Service-Hub-r49.figcraft |
+| Beranda | https://arifariow.github.io/MyFigcraftShows/ |
+| Jalankan r49 di Editor | https://arifariow.github.io/MyFigcraftShows/run.html |
+| Presentasi Prototipe (46 flow) | https://arifariow.github.io/MyFigcraftShows/player.html |
+| Galeri 56 frame r49 | https://arifariow.github.io/MyFigcraftShows/frames.html |
+| Viewer live | https://arifariow.github.io/MyFigcraftShows/viewer.html |
+| Editor resmi kosong (all-files) | https://arifariow.github.io/MyFigcraftShows/editor/index.html |
+| File r49 (.figcraft) | https://arifariow.github.io/MyFigcraftShows/projects/PAIISOL-Service-Hub-r49.figcraft |
 
 ## Cara pakai harian
 

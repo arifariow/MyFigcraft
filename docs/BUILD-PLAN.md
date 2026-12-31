@@ -9,7 +9,7 @@
 | Repo figcraft upstream | `github.com/storytold/figcraft` — Rust, MIT/Apache-2.0, versi v0.21.0 |
 | Web build resmi | `figcraft-web-0.21.0.zip` (14.2 MB) tersedia di GitHub Releases — **statis, tanpa server** |
 | figcraft.net | Situs pihak ketiga yang hosting build web yang sama (tidak resmi) |
-| Repo Anda | `github.com/arifariow/MyFigcraft` — baru dibuat, hanya berisi README |
+| Repo Anda | `github.com/arifariow/MyFigcraftShows` — baru dibuat, hanya berisi README |
 
 ## Kenapa pendekatan ini cocok untuk Anda
 
@@ -22,7 +22,7 @@
 
 ```mermaid
 flowchart LR
-    A[Browser teman Anda] --> B[GitHub Pages<br/>arifariow.github.io/MyFigcraft]
+    A[Browser teman Anda] --> B[GitHub Pages<br/>arifariow.github.io/MyFigcraftShows]
     B --> C[FigCraft Web App<br/>statis, WASM]
     C --> D[(IndexedDB<br/>auto-save lokal browser)]
     C --> E[File .figcraft<br/>di repo GitHub]
@@ -36,7 +36,7 @@ flowchart LR
 1. Download `figcraft-web-0.21.0.zip` dari GitHub Releases storytold/figcraft.
 2. Extract dan commit isi folder ke branch `gh-pages` repo MyFigcraft.
 3. Enable GitHub Pages di Settings → Pages → Source: gh-pages branch.
-4. Verifikasi: buka `https://arifariow.github.io/MyFigcraft/` — editor FigCraft harus tampil.
+4. Verifikasi: buka `https://arifariow.github.io/MyFigcraftShows/` — editor FigCraft harus tampil.
 
 ## Fase 2: Upload project PAIISOL ke repo (hari 1)
 

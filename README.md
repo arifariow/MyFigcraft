@@ -16,22 +16,22 @@ Situs statis ala figcraft.net yang meng-host **build web resmi FigCraft v0.21.0*
 
 ## URL setelah deploy
 
-Base: `https://arifariow.github.io/MyFigcraft/`
+Base: `https://arifariow.github.io/MyFigcraftShows/`
 
 | Halaman | URL |
 | :--- | :--- |
-| Beranda (clone figcraft.net) | `https://arifariow.github.io/MyFigcraft/` |
-| Editor + PAIISOL r49 | `https://arifariow.github.io/MyFigcraft/run.html` |
-| Editor file PAIISOL lain | `https://arifariow.github.io/MyFigcraft/run.html?file=projects/PAIISOL-Service-Hub-v51.figcraft` |
-| Presenter prototipe r49 | `https://arifariow.github.io/MyFigcraft/player.html` |
-| Galeri 56 frame r49 | `https://arifariow.github.io/MyFigcraft/frames.html` |
-| Viewer live | `https://arifariow.github.io/MyFigcraft/viewer.html` |
-| Editor langsung (kosong) | `https://arifariow.github.io/MyFigcraft/editor/index.html` |
-| File r49 mentah | `https://arifariow.github.io/MyFigcraft/projects/PAIISOL-Service-Hub-r49.figcraft` |
-| Templates | `https://arifariow.github.io/MyFigcraft/templates.html` |
-| Guides (16 artikel lokal) | `https://arifariow.github.io/MyFigcraft/guides.html` |
-| Download | `https://arifariow.github.io/MyFigcraft/download.html` |
-| About | `https://arifariow.github.io/MyFigcraft/about.html` |
+| Beranda (clone figcraft.net) | `https://arifariow.github.io/MyFigcraftShows/` |
+| Editor + PAIISOL r49 | `https://arifariow.github.io/MyFigcraftShows/run.html` |
+| Editor file PAIISOL lain | `https://arifariow.github.io/MyFigcraftShows/run.html?file=projects/PAIISOL-Service-Hub-v51.figcraft` |
+| Presenter prototipe r49 | `https://arifariow.github.io/MyFigcraftShows/player.html` |
+| Galeri 56 frame r49 | `https://arifariow.github.io/MyFigcraftShows/frames.html` |
+| Viewer live | `https://arifariow.github.io/MyFigcraftShows/viewer.html` |
+| Editor langsung (kosong) | `https://arifariow.github.io/MyFigcraftShows/editor/index.html` |
+| File r49 mentah | `https://arifariow.github.io/MyFigcraftShows/projects/PAIISOL-Service-Hub-r49.figcraft` |
+| Templates | `https://arifariow.github.io/MyFigcraftShows/templates.html` |
+| Guides (16 artikel lokal) | `https://arifariow.github.io/MyFigcraftShows/guides.html` |
+| Download | `https://arifariow.github.io/MyFigcraftShows/download.html` |
+| About | `https://arifariow.github.io/MyFigcraftShows/about.html` |
 | Contact / Privacy / Terms / Disclaimer | `contact.html` · `privacy-policy.html` · `terms-of-service.html` · `disclaimer.html` |
 
 ## Struktur repo
@@ -67,13 +67,15 @@ Saat pengguna menekan Simpan (Ctrl+S) di editor, editor mengirim `figcraft:save`
 
 ## Deploy ke Vercel + Auto-Sync (Auto-Save → Auto-Push → Vercel Redeploy)
 
+Repo: `arifariow/MyFigcraftShows` (branch `main`). Build web resmi FigCraft v0.21.0 sudah di-commit di folder `editor/`, jadi Vercel tidak perlu unduh apa pun saat build.
+
 Vercel sudah siap dikonfigurasi lewat [vercel.json](vercel.json) + [scripts/build-vercel.sh](scripts/build-vercel.sh):
 
-1. Import repo `arifariow/MyFigcraft` di Vercel → framework **Other**, build command `bash scripts/build-vercel.sh`, output `public` (otomatis dibaca dari `vercel.json`).
-   - Catatan: Edge Function `api/publish.js` dideteksi otomatis dari `export const config = { runtime: "edge" }`; jangan tambahkan blok `functions.runtime` di `vercel.json` (Vercel CLI menolak `"edge"` tanpa versi).
+1. Import repo `arifariow/MyFigcraftShows` di Vercel → framework **Other**, build command `bash scripts/build-vercel.sh`, output `public` (otomatis dibaca dari `vercel.json`).
+   - `api/publish.js` adalah **Node Serverless Function** standar (`module.exports`), tidak perlu `functions`/`runtime` di `vercel.json`.
 2. Tambah Environment Variables di Vercel Project Settings:
-   - `GITHUB_TOKEN` (**wajib** untuk auto-push) — fine-grained PAT / classic PAT dengan izin `contents: write` pada repo `arifariow/MyFigcraft`.
-   - `GITHUB_REPO` (opsional, default `arifariow/MyFigcraft`)
+   - `GITHUB_TOKEN` (**wajib** untuk auto-push) — fine-grained PAT / classic PAT dengan izin `contents: write` pada repo `arifariow/MyFigcraftShows`.
+   - `GITHUB_REPO` (opsional, default `arifariow/MyFigcraftShows`)
    - `GITHUB_BRANCH` (opsional, default `main`)
    - `PUBLISH_SECRET` (opsional; kalau diset, isi juga di Studio → Paste Hub → field Secret)
 3. Auto-Sync di Studio ([run.html](run.html)):
