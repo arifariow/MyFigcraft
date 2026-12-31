@@ -23,10 +23,12 @@
   var btnPrev = document.getElementById("btn-prev");
   var btnNext = document.getElementById("btn-next");
   var btnInspect = document.getElementById("btn-inspect");
+  var btnHelp = document.getElementById("btn-help");
   var btnTheme = document.getElementById("btn-theme");
   var btnHints = document.getElementById("btn-hints");
 
   var overviewBack = document.getElementById("overview-back");
+  var helpBack = document.getElementById("help-back");
   var overviewGrid = document.getElementById("overview-grid");
   var overviewTitle = document.getElementById("overview-title");
   var overviewCount = document.getElementById("overview-count");
@@ -60,6 +62,19 @@
         overlays: overlayStack.map(function (o) { return o.id; }),
         history: history.slice(-30)
       }));
+    } catch (e) {}
+  }
+  // Deep link: ?frame=<id> or ?frame=<id>&overlay=<id> stays in the address bar
+  function syncDeepLink() {
+    if (!currentId) return;
+    try {
+      var p = new URLSearchParams(location.search);
+      p.delete("start"); p.delete("file");
+      p.set("frame", String(currentId));
+      if (overlayStack.length) p.set("overlay", overlayStack[overlayStack.length - 1].id);
+      else p.delete("overlay");
+      var qs = p.toString();
+      window.history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
     } catch (e) {}
   }
   function loadState() {
@@ -190,7 +205,7 @@
     if (activePage !== "all" && f.page !== activePage) {
       activePage = "all";
       if (pageSel) pageSel.value = "all";
-      toast("Pindah lintas halaman — filter diset ke Semua halaman");
+      if (!opts.noHistory) toast("Pindah lintas halaman — filter diset ke Semua halaman");
     }
     status(f.name + " · " + f.width + "×" + f.height + " · " + (f.page || ""));
     syncFlowSelect(currentId);
@@ -236,6 +251,7 @@
     if (inspector && inspector.classList.contains("open")) renderInspector(currentId);
     if (overviewBack && overviewBack.classList.contains("open")) renderOverview();
     updateNavButtons();
+    syncDeepLink();
     scheduleSaveState();
   }
 
@@ -332,6 +348,7 @@
       overlayBack.classList.remove("open");
       overlayStage.querySelectorAll(".hotspot").forEach(function (el) { el.remove(); });
       overlayImg.removeAttribute("src");
+      syncDeepLink();
       return;
     }
     var top = overlayStack[overlayStack.length - 1];
@@ -362,6 +379,7 @@
     });
     if (resetView || !top.ov) fitOverlay();
     else { ov = top.ov; applyOverlayTransform(); }
+    syncDeepLink();
     if (inspector && inspector.classList.contains("open")) renderInspector(top.id);
   }
   if (overlayBack) overlayBack.addEventListener("click", function (ev) {
@@ -652,9 +670,10 @@
         } else if (act === "open-overlay") {
           openOverlay(String(id));
         } else if (act === "copy-link") {
-          var link = location.origin + location.pathname + "?frame=" + encodeURIComponent(id);
+          var link = location.origin + location.pathname + "?frame=" + encodeURIComponent(currentId);
+          if (overlayStack.length) link += "&overlay=" + encodeURIComponent(overlayStack[overlayStack.length - 1].id);
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(link).then(function () { toast("Tautan frame disalin"); }, function () { toast(link); });
+            navigator.clipboard.writeText(link).then(function () { toast("Tautan disalin: ?frame=" + currentId + (overlayStack.length ? "&overlay=" + overlayStack[overlayStack.length - 1].id : "")); }, function () { toast(link); });
           } else toast(link);
         }
       });
@@ -741,17 +760,29 @@
     renderFrame(id, { fit: true });
   });
 
+  // ---------- Help modal ----------
+  function openHelp() { if (helpBack) helpBack.classList.add("open"); }
+  function closeHelp() { if (helpBack) helpBack.classList.remove("open"); }
+  if (helpBack) {
+    if (btnHelp) btnHelp.addEventListener("click", openHelp);
+    document.getElementById("help-close").addEventListener("click", closeHelp);
+    helpBack.addEventListener("click", function (ev) { if (ev.target === helpBack) closeHelp(); });
+  }
+
   // ---------- Keyboard ----------
   document.addEventListener("keydown", function (ev) {
     if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") { ev.preventDefault(); openPicker(); return; }
+    if (ev.key === "?") { ev.preventDefault(); openHelp(); return; }
     if (ev.key === "Escape") {
+      if (helpBack && helpBack.classList.contains("open")) { closeHelp(); return; }
       if (pickerBack.classList.contains("open")) { closePicker(); return; }
       if (overlayStack.length) { closeAllOverlays(); return; }
       if (overviewBack && overviewBack.classList.contains("open")) { closeOverview(); return; }
       if (inspector && inspector.classList.contains("open")) { closeInspector(); return; }
       return;
     }
+    if (helpBack && helpBack.classList.contains("open")) return;
     if (ev.key === "o" || ev.key === "O") { ev.preventDefault(); toggleOverview(); return; }
     if (ev.key === "i" || ev.key === "I") { ev.preventDefault(); toggleInspector(); return; }
     if (overlayStack.length) {
@@ -782,6 +813,7 @@
   }
 
   // ---------- Init ----------
+  if (btnHelp) btnHelp.addEventListener("click", openHelp);
   setLoading(true, "Memuat data board r49…");
   loadAll().then(function () {
     setLoading(false);
@@ -790,7 +822,7 @@
     if (initial && /PAIISOL/i.test(initial)) {
       initial = (FLOWS[0] && FLOWS[0].start) ? String(FLOWS[0].start) : "3";
     }
-    if (!initial) {
+    if (!params.get("frame") && !params.get("start") && !params.get("file")) {
       var st = loadState();
       if (st && st.frameId && FRAMES[String(st.frameId)]) {
         initial = String(st.frameId);

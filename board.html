@@ -90,6 +90,26 @@
     .ov-card b { font-size: 12px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ov-card small { font-size: 10.5px; color: var(--muted-foreground); font-family: var(--font-mono); }
 
+    /* Help modal */
+    .help-back { position: fixed; inset: 0; z-index: 210; background: rgba(15,23,42,.45); display: none; align-items: flex-start; justify-content: center; padding: 10vh 16px 16px; }
+    .help-back.open { display: flex; }
+    .help-box { width: min(520px, 100%); background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 28px 80px -24px rgba(0,0,0,.4); overflow: hidden; color: var(--foreground); }
+    .help-head { display: flex; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--border); font-weight: 600; font-size: 13.5px; }
+    .help-head .x { margin-left: auto; }
+    .help-rows { display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; padding: 14px; font-size: 12.5px; align-items: center; }
+    kbd { display: inline-block; min-width: 22px; text-align: center; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); border-bottom-width: 2px; background: var(--background); color: var(--foreground); font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+    .help-rows span { color: var(--muted-foreground); }
+
+    /* Shortcuts bar */
+    .board-foot { display: flex; align-items: center; gap: 14px; padding: 5px 12px; font-size: 11px; color: var(--muted-foreground); background: var(--card); border-top: 1px solid var(--border); overflow: hidden; white-space: nowrap; flex: none; }
+    .board-foot span b { font-weight: 600; color: var(--foreground); font-family: var(--font-mono); font-size: 10.5px; background: var(--muted); padding: 1px 5px; border-radius: 4px; margin-right: 2px; }
+    .board-foot .foot-right { margin-left: auto; }
+
+    /* Toggle chips (inspect/hint modes) */
+    .chip-toggle { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--background); color: var(--muted-foreground); font: inherit; font-size: 11.5px; cursor: pointer; }
+    .chip-toggle:hover { color: var(--foreground); border-color: var(--brand); }
+    .chip-toggle.on { background: color-mix(in srgb, var(--brand) 14%, var(--background)); border-color: var(--brand); color: var(--brand-ink); }
+
     /* Loading */
     .board-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; color: var(--muted-foreground); font-size: 13px; z-index: 40; background: color-mix(in srgb, var(--background) 85%, transparent); }
     .board-loading.hidden { display: none; }
@@ -146,6 +166,7 @@
       <button class="btn btn-outline btn-sm mode-btn" id="btn-hints" type="button" title="Tampilkan semua hotspot (H)">✨ Hotspot</button>
       <button class="btn btn-outline btn-sm" id="btn-inspect" type="button" title="Inspeksi detail frame (I)">🔎 Detail</button>
       <button class="btn btn-outline btn-sm" id="btn-theme" type="button" title="Ganti tema terang/gelap/sistem">◐</button>
+      <button class="btn btn-outline btn-sm" id="btn-help" type="button" title="Pintasan keyboard (?) ">?</button>
       <button class="btn btn-outline btn-sm" id="btn-fullscreen" type="button" title="Layar penuh">⛶</button>
       <a class="btn btn-brand btn-sm" id="btn-edit" href="./run.html">✎ Studio</a>
       <a class="btn btn-ghost btn-sm" href="./home.html">Beranda</a>
@@ -200,6 +221,17 @@
       </div>
       <div class="board-loading hidden" id="loading"><div class="spinner"></div><div id="loading-text">Memuat frame…</div></div>
     </div>
+
+    <!-- Shortcut hint bar -->
+    <div class="board-foot" aria-hidden="true">
+      <span><b>←→</b> navigasi frame</span>
+      <span><b>Ctrl K</b> cari frame</span>
+      <span><b>O</b> overview</span>
+      <span><b>I</b> inspeksi</span>
+      <span><b>H</b> hotspot</span>
+      <span><b>R</b> fit</span>
+      <span class="foot-right">73 frame · 638 hotspot · 46 flow</span>
+    </div>
   </div>
 
   <!-- Frame picker -->
@@ -210,6 +242,25 @@
         <button class="btn btn-outline btn-sm" id="picker-close" type="button">Esc</button>
       </div>
       <div class="picker-list" id="picker-list"></div>
+    </div>
+  </div>
+
+  <!-- Keyboard shortcuts help -->
+  <div class="help-back" id="help-back" role="dialog" aria-modal="true" aria-label="Pintasan keyboard">
+    <div class="help-box">
+      <div class="help-head"><span>Pintasan keyboard &amp; kontrol</span><button class="ov-btn x" id="help-close" type="button" aria-label="Tutup bantuan">✕</button></div>
+      <div class="help-rows">
+        <div><kbd>Ctrl</kbd> <kbd>K</kbd></div><span>Cari & lompat ke frame (panah + Enter)</span>
+        <div><kbd>←</kbd> <kbd>→</kbd></div><span>Frame sebelumnya / berikutnya (dalam halaman aktif)</span>
+        <div><kbd>O</kbd></div><span>Overview grid — semua frame di halaman aktif</span>
+        <div><kbd>I</kbd></div><span>Inspeksi detail frame & daftar hotspot</span>
+        <div><kbd>H</kbd></div><span>Tampilkan semua hotspot di atas frame</span>
+        <div><kbd>R</kbd></div><span>Fit frame ke ukuran layar</span>
+        <div><kbd>+</kbd> <kbd>-</kbd></div><span>Zoom in / out (di frame maupun overlay)</span>
+        <div><kbd>0</kbd></div><span>Fit overlay (saat overlay terbuka)</span>
+        <div><kbd>Esc</kbd></div><span>Tutup overlay / picker / panel</span>
+        <div><kbd>Dobel klik</kbd></div><span>Overlay: toggle Fit ↔ 1:1, lalu drag untuk geser</span>
+      </div>
     </div>
   </div>
 
