@@ -4,9 +4,6 @@
 (function () {
   var card = document.getElementById("editor-card");
   var frame = document.getElementById("editor-frame");
-  var skel = document.getElementById("he-skeleton");
-  var loaderTitle = document.getElementById("he-loader-title");
-  var bar = document.getElementById("he-progress");
   var statusEl = document.getElementById("he-status");
   var modeView = document.getElementById("he-mode-view");
   var modePen = document.getElementById("he-mode-pen");
@@ -21,9 +18,6 @@
   var dpr = Math.min(2, window.devicePixelRatio || 1);
 
   function setStatus(t) { if (statusEl) statusEl.textContent = t; }
-  function setProgress(v) {
-    if (bar) bar.style.transform = "scaleX(" + Math.max(0, Math.min(100, v)) / 100 + ")";
-  }
 
   function getApi() {
     try {
@@ -97,8 +91,6 @@
         if (gone) {
           ready = true;
           if (card) card.classList.add("loaded");
-          if (skel) skel.classList.add("is-done");
-          setProgress(100);
           postHostHello();
           openProject();
         }
@@ -107,11 +99,9 @@
   }
 
   frame.addEventListener("load", function () {
-    setProgress(20);
     var ticks = 0;
     var timer = setInterval(function () {
       ticks++;
-      if (!ready) setProgress(Math.min(95, 20 + ticks * 6));
       checkReady();
       if (ready || ticks > 220) clearInterval(timer);
     }, 180);
