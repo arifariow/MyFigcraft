@@ -1,14 +1,14 @@
 // Service Worker: network-first for pages/scripts/styles/JSON (so every page loads fresh),
 // cache-first for static media/fonts/WASM. Never redirects unrelated pages to run.html.
-const CACHE = "myfigcraft-v4";
+const CACHE = "myfigcraft-v5";
 const CORE = [
   "./", "./index.html", "./home.html", "./board.html", "./run.html", "./player.html", "./viewer.html",
   "./frames.html", "./files.html", "./templates.html", "./guides.html", "./download.html", "./about.html",
   "./contact.html", "./privacy-policy.html", "./terms-of-service.html", "./disclaimer.html",
   "./template-dashboard.html", "./template-design-system.html", "./template-glass-and-vectors.html",
   "./template-mobile-app.html", "./template-onboarding-prototype.html",
-  "./assets/site.css", "./assets/site.js", "./assets/studio.css", "./assets/studio.js", "./assets/board.js", "./assets/logo.svg",
-  "./assets/commands.json", "./flows.json", "./r49-frames.json", "./assets/r49-hotspots.json", "./files.json",
+  "./assets/site.css", "./assets/site.js", "./assets/studio.css", "./assets/studio.js", "./assets/board.js", "./assets/home-viewer.js", "./assets/logo.svg",
+  "./assets/commands.json", "./flows.json", "./r49-frames.json", "./assets/r49-hotspots.json", "./assets/r49-pages.json", "./files.json",
   "./editor/index.html", "./editor/figcraft-web-46858eec654a3805.js",
   "./editor/figcraft-web-7c2672a1fabf0e32_bg.wasm.bin"
 ];

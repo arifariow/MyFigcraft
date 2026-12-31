@@ -1,232 +1,232 @@
-﻿[
-    {
-        "name":  "Ajukan layanan",
-        "start":  3,
-        "frameName":  "1 · Portal Utama"
-    },
-    {
-        "name":  "Cek status tiket",
-        "start":  1513,
-        "frameName":  "6 · Tracker Status"
-    },
-    {
-        "name":  "FAQ \u0026 self-service",
-        "start":  969,
-        "frameName":  "5 · FAQ \u0026 Self-Service"
-    },
-    {
-        "name":  "Papan PIC",
-        "start":  796,
-        "frameName":  "4 · Papan PIC \u0026 Duty Officer"
-    },
-    {
-        "name":  "Konfirmasi tiket",
-        "start":  727,
-        "frameName":  "3 · Konfirmasi Tiket"
-    },
-    {
-        "name":  "Detail tiket",
-        "start":  1877,
-        "frameName":  "7 · Detail Tiket"
-    },
-    {
-        "name":  "Artikel FAQ",
-        "start":  2198,
-        "frameName":  "8 · Artikel FAQ"
-    },
-    {
-        "name":  "Empty state",
-        "start":  2299,
-        "frameName":  "10 · Empty state · Riwayat tiket"
-    },
-    {
-        "name":  "Validasi form",
-        "start":  295,
-        "frameName":  "9 · Form · Validasi"
-    },
-    {
-        "name":  "Form · validasi lanjutan 2",
-        "start":  584,
-        "frameName":  "9b · Form · Validasi lanjutan"
-    },
-    {
-        "name":  "Form · validasi lanjutan 3",
-        "start":  441,
-        "frameName":  "9c · Form · Validasi lanjutan 2"
-    },
-    {
-        "name":  "Detail · urgensi mendesak",
-        "start":  2036,
-        "frameName":  "7b · Detail Tiket · Urgensi Mendesak"
-    },
-    {
-        "name":  "Overlay · turunkan urgensi",
-        "start":  2434,
-        "frameName":  "Overlay · Turunkan urgensi"
-    },
-    {
-        "name":  "Overlay · tooltip SLA",
-        "start":  2455,
-        "frameName":  "Overlay · Tooltip SLA"
-    },
-    {
-        "name":  "FAQ · halaman 2",
-        "start":  1377,
-        "frameName":  "5b · FAQ \u0026 Self-Service · hal. 2"
-    },
-    {
-        "name":  "FAQ · halaman 3",
-        "start":  1241,
-        "frameName":  "5c · FAQ \u0026 Self-Service · hal. 3"
-    },
-    {
-        "name":  "FAQ · halaman 4",
-        "start":  1105,
-        "frameName":  "5d · FAQ \u0026 Self-Service · hal. 4"
-    },
-    {
-        "name":  "Tracker · tampilan publik",
-        "start":  1696,
-        "frameName":  "6b · Tracker · tampilan publik"
-    },
-    {
-        "name":  "Kirim permintaan · konfirmasi",
-        "start":  2340,
-        "frameName":  "Overlay · Konfirmasi kirim"
-    },
-    {
-        "name":  "Kirim permintaan · proses",
-        "start":  2353,
-        "frameName":  "Overlay · Mengirim"
-    },
-    {
-        "name":  "Kirim permintaan · berhasil",
-        "start":  2361,
-        "frameName":  "Overlay · Permintaan terkirim"
-    },
-    {
-        "name":  "Kirim permintaan · gagal \u0026 retry",
-        "start":  2387,
-        "frameName":  "Overlay · Gagal mengirim"
-    },
-    {
-        "name":  "Overlay · minta info tambahan",
-        "start":  2276,
-        "frameName":  "Overlay · Minta info tambahan"
-    },
-    {
-        "name":  "Overlay · tandai selesai",
-        "start":  2289,
-        "frameName":  "Overlay · Tandai selesai"
-    },
-    {
-        "name":  "Overlay · tolak tiket",
-        "start":  2421,
-        "frameName":  "Overlay · Tolak tiket"
-    },
-    {
-        "name":  "Tukar shift · isi form",
-        "start":  2398,
-        "frameName":  "Overlay · Tukar shift"
-    },
-    {
-        "name":  "Tukar shift · diajukan",
-        "start":  2374,
-        "frameName":  "Overlay · Tukar shift diajukan"
-    },
-    {
-        "name":  "Notifikasi · draft tersimpan",
-        "start":  2458,
-        "frameName":  "Overlay · Draft tersimpan"
-    },
-    {
-        "name":  "Notifikasi · ID disalin",
-        "start":  2462,
-        "frameName":  "Overlay · ID disalin"
-    },
-    {
-        "name":  "Jadwal duty · Senin",
-        "start":  2466,
-        "frameName":  "Overlay · Duty Senin"
-    },
-    {
-        "name":  "Jadwal duty · Selasa",
-        "start":  2471,
-        "frameName":  "Overlay · Duty Selasa"
-    },
-    {
-        "name":  "Jadwal duty · Rabu",
-        "start":  2476,
-        "frameName":  "Overlay · Duty Rabu"
-    },
-    {
-        "name":  "Jadwal duty · Kamis",
-        "start":  2481,
-        "frameName":  "Overlay · Duty Kamis"
-    },
-    {
-        "name":  "Jadwal duty · Jumat",
-        "start":  2486,
-        "frameName":  "Overlay · Duty Jumat"
-    },
-    {
-        "name":  "Koordinator · semua tiket",
-        "start":  2695,
-        "frameName":  "12 · Koordinator · Semua tiket"
-    },
-    {
-        "name":  "Koordinator · kelola PIC \u0026 shift",
-        "start":  2859,
-        "frameName":  "13 · Koordinator · Kelola PIC \u0026 shift"
-    },
-    {
-        "name":  "Koordinator · statistik SLA",
-        "start":  2979,
-        "frameName":  "14 · Koordinator · Statistik SLA"
-    },
-    {
-        "name":  "PIC · ruang kerja",
-        "start":  3189,
-        "frameName":  "16 · Ruang kerja PIC"
-    },
-    {
-        "name":  "Pusat notifikasi",
-        "start":  3310,
-        "frameName":  "17 · Pusat notifikasi \u0026 riwayat"
-    },
-    {
-        "name":  "Detail · lampiran \u0026 komentar",
-        "start":  3417,
-        "frameName":  "18 · Detail · Lampiran \u0026 komentar"
-    },
-    {
-        "name":  "Pencarian \u0026 filter",
-        "start":  3511,
-        "frameName":  "19 · Pencarian global \u0026 filter lanjutan"
-    },
-    {
-        "name":  "Work Tree UI/UX ✓",
-        "start":  3646,
-        "frameName":  "20 · Work Tree UI/UX"
-    },
-    {
-        "name":  "Pustaka state \u0026 komponen",
-        "start":  3739,
-        "frameName":  "21 · Pustaka state \u0026 komponen"
-    },
-    {
-        "name":  "Varian · Form Permintaan 2",
-        "start":  4294967445,
-        "frameName":  "Form Permintaan 2"
-    },
-    {
-        "name":  "Varian · Form Permintaan 1",
-        "start":  4294967297,
-        "frameName":  "Form Permintaan 1"
-    },
-    {
-        "name":  "Varian · Form Permintaan 3",
-        "start":  4294967788,
-        "frameName":  "Form Permintaan 3"
-    }
+[
+  {
+    "name": "Ajukan layanan",
+    "start": 3,
+    "frameName": "1 · Portal Utama"
+  },
+  {
+    "name": "Cek status tiket",
+    "start": 1513,
+    "frameName": "6 · Tracker Status"
+  },
+  {
+    "name": "FAQ & self-service",
+    "start": 969,
+    "frameName": "5 · FAQ & Self-Service"
+  },
+  {
+    "name": "Papan PIC",
+    "start": 796,
+    "frameName": "4 · Papan PIC & Duty Officer"
+  },
+  {
+    "name": "Konfirmasi tiket",
+    "start": 727,
+    "frameName": "3 · Konfirmasi Tiket"
+  },
+  {
+    "name": "Detail tiket",
+    "start": 1877,
+    "frameName": "7 · Detail Tiket"
+  },
+  {
+    "name": "Artikel FAQ",
+    "start": 2198,
+    "frameName": "8 · Artikel FAQ"
+  },
+  {
+    "name": "Empty state",
+    "start": 2299,
+    "frameName": "10 · Empty state · Riwayat tiket"
+  },
+  {
+    "name": "Validasi form",
+    "start": 295,
+    "frameName": "9 · Form · Validasi"
+  },
+  {
+    "name": "Form · validasi lanjutan 2",
+    "start": 584,
+    "frameName": "9b · Form · Validasi lanjutan"
+  },
+  {
+    "name": "Form · validasi lanjutan 3",
+    "start": 441,
+    "frameName": "9c · Form · Validasi lanjutan 2"
+  },
+  {
+    "name": "Detail · urgensi mendesak",
+    "start": 2036,
+    "frameName": "7b · Detail Tiket · Urgensi Mendesak"
+  },
+  {
+    "name": "Overlay · turunkan urgensi",
+    "start": 2434,
+    "frameName": "Overlay · Turunkan urgensi"
+  },
+  {
+    "name": "Overlay · tooltip SLA",
+    "start": 2455,
+    "frameName": "Overlay · Tooltip SLA"
+  },
+  {
+    "name": "FAQ · halaman 2",
+    "start": 1377,
+    "frameName": "5b · FAQ & Self-Service · hal. 2"
+  },
+  {
+    "name": "FAQ · halaman 3",
+    "start": 1241,
+    "frameName": "5c · FAQ & Self-Service · hal. 3"
+  },
+  {
+    "name": "FAQ · halaman 4",
+    "start": 1105,
+    "frameName": "5d · FAQ & Self-Service · hal. 4"
+  },
+  {
+    "name": "Tracker · tampilan publik",
+    "start": 1696,
+    "frameName": "6b · Tracker · tampilan publik"
+  },
+  {
+    "name": "Kirim permintaan · konfirmasi",
+    "start": 2340,
+    "frameName": "Overlay · Konfirmasi kirim"
+  },
+  {
+    "name": "Kirim permintaan · proses",
+    "start": 2353,
+    "frameName": "Overlay · Mengirim"
+  },
+  {
+    "name": "Kirim permintaan · berhasil",
+    "start": 2361,
+    "frameName": "Overlay · Permintaan terkirim"
+  },
+  {
+    "name": "Kirim permintaan · gagal & retry",
+    "start": 2387,
+    "frameName": "Overlay · Gagal mengirim"
+  },
+  {
+    "name": "Overlay · minta info tambahan",
+    "start": 2276,
+    "frameName": "Overlay · Minta info tambahan"
+  },
+  {
+    "name": "Overlay · tandai selesai",
+    "start": 2289,
+    "frameName": "Overlay · Tandai selesai"
+  },
+  {
+    "name": "Overlay · tolak tiket",
+    "start": 2421,
+    "frameName": "Overlay · Tolak tiket"
+  },
+  {
+    "name": "Tukar shift · isi form",
+    "start": 2398,
+    "frameName": "Overlay · Tukar shift"
+  },
+  {
+    "name": "Tukar shift · diajukan",
+    "start": 2374,
+    "frameName": "Overlay · Tukar shift diajukan"
+  },
+  {
+    "name": "Notifikasi · draft tersimpan",
+    "start": 2458,
+    "frameName": "Overlay · Draft tersimpan"
+  },
+  {
+    "name": "Notifikasi · ID disalin",
+    "start": 2462,
+    "frameName": "Overlay · ID disalin"
+  },
+  {
+    "name": "Jadwal duty · Senin",
+    "start": 2466,
+    "frameName": "Overlay · Duty Senin"
+  },
+  {
+    "name": "Jadwal duty · Selasa",
+    "start": 2471,
+    "frameName": "Overlay · Duty Selasa"
+  },
+  {
+    "name": "Jadwal duty · Rabu",
+    "start": 2476,
+    "frameName": "Overlay · Duty Rabu"
+  },
+  {
+    "name": "Jadwal duty · Kamis",
+    "start": 2481,
+    "frameName": "Overlay · Duty Kamis"
+  },
+  {
+    "name": "Jadwal duty · Jumat",
+    "start": 2486,
+    "frameName": "Overlay · Duty Jumat"
+  },
+  {
+    "name": "Koordinator · semua tiket",
+    "start": 2695,
+    "frameName": "12 · Koordinator · Semua tiket"
+  },
+  {
+    "name": "Koordinator · kelola PIC & shift",
+    "start": 2859,
+    "frameName": "13 · Koordinator · Kelola PIC & shift"
+  },
+  {
+    "name": "Koordinator · statistik SLA",
+    "start": 2979,
+    "frameName": "14 · Koordinator · Statistik SLA"
+  },
+  {
+    "name": "PIC · ruang kerja",
+    "start": 3189,
+    "frameName": "16 · Ruang kerja PIC"
+  },
+  {
+    "name": "Pusat notifikasi",
+    "start": 3310,
+    "frameName": "17 · Pusat notifikasi & riwayat"
+  },
+  {
+    "name": "Detail · lampiran & komentar",
+    "start": 3417,
+    "frameName": "18 · Detail · Lampiran & komentar"
+  },
+  {
+    "name": "Pencarian & filter",
+    "start": 3511,
+    "frameName": "19 · Pencarian global & filter lanjutan"
+  },
+  {
+    "name": "Work Tree UI/UX ✓",
+    "start": 3646,
+    "frameName": "20 · Work Tree UI/UX"
+  },
+  {
+    "name": "Pustaka state & komponen",
+    "start": 3739,
+    "frameName": "21 · Pustaka state & komponen"
+  },
+  {
+    "name": "Varian · Form Permintaan 2",
+    "start": 4294967445,
+    "frameName": "Form Permintaan 2"
+  },
+  {
+    "name": "Varian · Form Permintaan 1",
+    "start": 4294967297,
+    "frameName": "Form Permintaan 1"
+  },
+  {
+    "name": "Varian · Form Permintaan 3",
+    "start": 4294967788,
+    "frameName": "Form Permintaan 3"
+  }
 ]
