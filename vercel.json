@@ -6,7 +6,9 @@
   "redirects": [
     { "source": "/", "destination": "/home.html", "permanent": false },
     { "source": "/index.html", "destination": "/home.html", "permanent": false },
-    { "source": "/board.html", "destination": "/home.html", "permanent": false }
+    { "source": "/board.html", "destination": "/home.html", "permanent": false },
+    { "source": "/guides", "destination": "/guides.html", "permanent": false },
+    { "source": "/guides/", "destination": "/guides.html", "permanent": false }
   ],
   "headers": [
     {
