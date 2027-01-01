@@ -3,6 +3,11 @@
   "version": 2,
   "buildCommand": "bash scripts/build-vercel.sh",
   "outputDirectory": "public",
+  "redirects": [
+    { "source": "/", "destination": "/home.html", "permanent": false },
+    { "source": "/index.html", "destination": "/home.html", "permanent": false },
+    { "source": "/board.html", "destination": "/home.html", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/editor/(.*)\\.wasm\\.bin",
