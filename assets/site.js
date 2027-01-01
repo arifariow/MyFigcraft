@@ -9,6 +9,8 @@
     }
     root.classList.toggle("dark", mode === "dark");
     root.style.colorScheme = mode;
+    var mc = document.querySelector('meta[name="theme-color"]');
+    if (mc) mc.setAttribute("content", mode === "dark" ? "#1e1e1e" : "#ffffff");
   }
 
   function initTheme() {
@@ -191,7 +193,9 @@
   // Register service worker for offline/PWA (only over http/https)
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("./sw.js").catch(function () {});
+      // Resolve sw.js against site root so subdirectory pages (guides/*) work too
+      var swUrl = (location.pathname.indexOf("/guides/") !== -1 ? "../sw.js" : "./sw.js");
+      navigator.serviceWorker.register(swUrl).catch(function () {});
     });
   }
 })();
