@@ -4,7 +4,7 @@
     "name": "Portal Utama · v1",
     "slug": "portal-utama-v1",
     "width": 1440,
-    "height": 900,
+    "height": 996,
     "children": 2,
     "file": "portal-utama-v1.webp",
     "page": "01 · Screens"
@@ -174,7 +174,7 @@
     "name": "Overlay · Minta info tambahan",
     "slug": "overlay-minta-info-tambahan",
     "width": 640,
-    "height": 432,
+    "height": 380,
     "children": 5,
     "file": "overlay-minta-info-tambahan.webp",
     "page": "01 · Screens"
@@ -184,7 +184,7 @@
     "name": "Overlay · Tandai selesai",
     "slug": "overlay-tandai-selesai",
     "width": 560,
-    "height": 308,
+    "height": 221,
     "children": 3,
     "file": "overlay-tandai-selesai.webp",
     "page": "01 · Screens"
@@ -204,7 +204,7 @@
     "name": "Overlay · Konfirmasi kirim",
     "slug": "overlay-konfirmasi-kirim",
     "width": 640,
-    "height": 800,
+    "height": 390,
     "children": 5,
     "file": "overlay-konfirmasi-kirim.webp",
     "page": "01 · Screens"
@@ -214,7 +214,7 @@
     "name": "Overlay · Mengirim",
     "slug": "overlay-mengirim",
     "width": 560,
-    "height": 436,
+    "height": 210,
     "children": 4,
     "file": "overlay-mengirim.webp",
     "page": "01 · Screens"
@@ -224,7 +224,7 @@
     "name": "Overlay · Permintaan terkirim",
     "slug": "overlay-permintaan-terkirim",
     "width": 560,
-    "height": 732,
+    "height": 328,
     "children": 5,
     "file": "overlay-permintaan-terkirim.webp",
     "page": "01 · Screens"
@@ -234,7 +234,7 @@
     "name": "Overlay · Tukar shift diajukan",
     "slug": "overlay-tukar-shift-diajukan",
     "width": 560,
-    "height": 732,
+    "height": 328,
     "children": 5,
     "file": "overlay-tukar-shift-diajukan.webp",
     "page": "01 · Screens"
@@ -244,7 +244,7 @@
     "name": "Overlay · Gagal mengirim",
     "slug": "overlay-gagal-mengirim",
     "width": 560,
-    "height": 620,
+    "height": 272,
     "children": 5,
     "file": "overlay-gagal-mengirim.webp",
     "page": "01 · Screens"
@@ -254,7 +254,7 @@
     "name": "Overlay · Tukar shift",
     "slug": "overlay-tukar-shift",
     "width": 560,
-    "height": 1172,
+    "height": 580,
     "children": 8,
     "file": "overlay-tukar-shift.webp",
     "page": "01 · Screens"
@@ -274,7 +274,7 @@
     "name": "Overlay · Turunkan urgensi",
     "slug": "overlay-turunkan-urgensi",
     "width": 560,
-    "height": 1056,
+    "height": 520,
     "children": 6,
     "file": "overlay-turunkan-urgensi.webp",
     "page": "01 · Screens"
@@ -284,7 +284,7 @@
     "name": "Overlay · Tooltip SLA",
     "slug": "overlay-tooltip-sla",
     "width": 320,
-    "height": 204,
+    "height": 152,
     "children": 2,
     "file": "overlay-tooltip-sla.webp",
     "page": "01 · Screens"
@@ -294,7 +294,7 @@
     "name": "Overlay · Draft tersimpan",
     "slug": "overlay-draft-tersimpan",
     "width": 360,
-    "height": 64,
+    "height": 122,
     "children": 2,
     "file": "overlay-draft-tersimpan.webp",
     "page": "01 · Screens"
@@ -304,7 +304,7 @@
     "name": "Overlay · ID disalin",
     "slug": "overlay-id-disalin",
     "width": 360,
-    "height": 64,
+    "height": 122,
     "children": 2,
     "file": "overlay-id-disalin.webp",
     "page": "01 · Screens"
@@ -324,7 +324,7 @@
     "name": "Overlay · Duty Selasa",
     "slug": "overlay-duty-selasa",
     "width": 360,
-    "height": 272,
+    "height": 128,
     "children": 4,
     "file": "overlay-duty-selasa.webp",
     "page": "01 · Screens"
@@ -334,7 +334,7 @@
     "name": "Overlay · Duty Rabu",
     "slug": "overlay-duty-rabu",
     "width": 360,
-    "height": 272,
+    "height": 128,
     "children": 4,
     "file": "overlay-duty-rabu.webp",
     "page": "01 · Screens"
@@ -344,7 +344,7 @@
     "name": "Overlay · Duty Kamis",
     "slug": "overlay-duty-kamis",
     "width": 360,
-    "height": 272,
+    "height": 128,
     "children": 4,
     "file": "overlay-duty-kamis.webp",
     "page": "01 · Screens"
@@ -364,7 +364,7 @@
     "name": "Overlay · Konfirmasi (generik)",
     "slug": "overlay-konfirmasi-generik",
     "width": 560,
-    "height": 226,
+    "height": 218,
     "children": 4,
     "file": "overlay-konfirmasi-generik.webp",
     "page": "01 · Screens"
@@ -374,7 +374,7 @@
     "name": "Overlay · Sukses (generik)",
     "slug": "overlay-sukses-generik",
     "width": 560,
-    "height": 349,
+    "height": 327,
     "children": 4,
     "file": "overlay-sukses-generik.webp",
     "page": "01 · Screens"
@@ -384,7 +384,7 @@
     "name": "Overlay · Gagal (generik)",
     "slug": "overlay-gagal-generik",
     "width": 560,
-    "height": 349,
+    "height": 327,
     "children": 4,
     "file": "overlay-gagal-generik.webp",
     "page": "01 · Screens"
@@ -394,7 +394,7 @@
     "name": "Overlay · Info (generik)",
     "slug": "overlay-info-generik",
     "width": 560,
-    "height": 243,
+    "height": 215,
     "children": 4,
     "file": "overlay-info-generik.webp",
     "page": "01 · Screens"
@@ -1080,176 +1080,6 @@
     "page": "00 · Atlas layar (peta)"
   },
   {
-    "id": "4294968622",
-    "name": "Label",
-    "slug": "label",
-    "width": 165,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "00 · Atlas layar (peta)"
-  },
-  {
-    "id": "4294968625",
-    "name": "Label",
-    "slug": "label",
-    "width": 174,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "00 · Atlas layar (peta)"
-  },
-  {
-    "id": "4294968628",
-    "name": "Label",
-    "slug": "label",
-    "width": 172,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "00 · Atlas layar (peta)"
-  },
-  {
-    "id": "4294968631",
-    "name": "Label",
-    "slug": "label",
-    "width": 98,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "00 · Atlas layar (peta)"
-  },
-  {
-    "id": "4294968634",
-    "name": "Label",
-    "slug": "label",
-    "width": 130,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "00 · Atlas layar (peta)"
-  },
-  {
-    "id": "4294968637",
-    "name": "Label",
-    "slug": "label",
-    "width": 225,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "00 · Atlas layar (peta)"
-  },
-  {
-    "id": "4294968640",
-    "name": "Label",
-    "slug": "label",
-    "width": 173,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "00 · Atlas layar (peta)"
-  },
-  {
-    "id": "4294968643",
-    "name": "Label",
-    "slug": "label",
-    "width": 172,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "00 · Atlas layar (peta)"
-  },
-  {
-    "id": "4294968646",
-    "name": "Label",
-    "slug": "label",
-    "width": 204,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "00 · Atlas layar (peta)"
-  },
-  {
-    "id": "4294968649",
-    "name": "Label",
-    "slug": "label",
-    "width": 108,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "00 · Atlas layar (peta)"
-  },
-  {
-    "id": "4294968652",
-    "name": "Label",
-    "slug": "label",
-    "width": 153,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "00 · Atlas layar (peta)"
-  },
-  {
-    "id": "4294968655",
-    "name": "Label",
-    "slug": "label",
-    "width": 103,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "00 · Atlas layar (peta)"
-  },
-  {
-    "id": "4294968658",
-    "name": "Label",
-    "slug": "label",
-    "width": 72,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "00 · Atlas layar (peta)"
-  },
-  {
-    "id": "4294968661",
-    "name": "Label",
-    "slug": "label",
-    "width": 72,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "00 · Atlas layar (peta)"
-  },
-  {
-    "id": "4294968664",
-    "name": "Label",
-    "slug": "label",
-    "width": 72,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "00 · Atlas layar (peta)"
-  },
-  {
-    "id": "4294968667",
-    "name": "Label",
-    "slug": "label",
-    "width": 72,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "00 · Atlas layar (peta)"
-  },
-  {
-    "id": "4294968670",
-    "name": "Label",
-    "slug": "label",
-    "width": 72,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "00 · Atlas layar (peta)"
-  },
-  {
     "id": "4294968680",
     "name": "Rectangle",
     "slug": "rectangle",
@@ -1417,346 +1247,6 @@
     "height": 96,
     "children": 2,
     "file": "rectangle.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968732",
-    "name": "Label",
-    "slug": "label",
-    "width": 163,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968735",
-    "name": "Label",
-    "slug": "label",
-    "width": 144,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968738",
-    "name": "Label",
-    "slug": "label",
-    "width": 237,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968741",
-    "name": "Label",
-    "slug": "label",
-    "width": 147,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968744",
-    "name": "Label",
-    "slug": "label",
-    "width": 154,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968747",
-    "name": "Label",
-    "slug": "label",
-    "width": 154,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968750",
-    "name": "Label",
-    "slug": "label",
-    "width": 95,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968753",
-    "name": "Label",
-    "slug": "label",
-    "width": 155,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968756",
-    "name": "Label",
-    "slug": "label",
-    "width": 141,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968759",
-    "name": "Label",
-    "slug": "label",
-    "width": 163,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968762",
-    "name": "Label",
-    "slug": "label",
-    "width": 261,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968765",
-    "name": "Label",
-    "slug": "label",
-    "width": 67,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968768",
-    "name": "Label",
-    "slug": "label",
-    "width": 95,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968771",
-    "name": "Label",
-    "slug": "label",
-    "width": 112,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968774",
-    "name": "Label",
-    "slug": "label",
-    "width": 147,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968777",
-    "name": "Label",
-    "slug": "label",
-    "width": 154,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968780",
-    "name": "Label",
-    "slug": "label",
-    "width": 127,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968783",
-    "name": "Label",
-    "slug": "label",
-    "width": 115,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968786",
-    "name": "Label",
-    "slug": "label",
-    "width": 129,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968789",
-    "name": "Label",
-    "slug": "label",
-    "width": 108,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968792",
-    "name": "Label",
-    "slug": "label",
-    "width": 124,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968795",
-    "name": "Label",
-    "slug": "label",
-    "width": 102,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968798",
-    "name": "Label",
-    "slug": "label",
-    "width": 139,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968801",
-    "name": "Label",
-    "slug": "label",
-    "width": 162,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968804",
-    "name": "Label",
-    "slug": "label",
-    "width": 117,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968807",
-    "name": "Label",
-    "slug": "label",
-    "width": 147,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968810",
-    "name": "Label",
-    "slug": "label",
-    "width": 154,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968813",
-    "name": "Label",
-    "slug": "label",
-    "width": 147,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968816",
-    "name": "Label",
-    "slug": "label",
-    "width": 154,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968819",
-    "name": "Label",
-    "slug": "label",
-    "width": 67,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968822",
-    "name": "Label",
-    "slug": "label",
-    "width": 95,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968825",
-    "name": "Label",
-    "slug": "label",
-    "width": 112,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968828",
-    "name": "Label",
-    "slug": "label",
-    "width": 102,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "01 · Intake & konfirmasi"
-  },
-  {
-    "id": "4294968831",
-    "name": "Label",
-    "slug": "label",
-    "width": 107,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
     "page": "01 · Intake & konfirmasi"
   },
   {
@@ -1950,276 +1440,6 @@
     "page": "02 · Penanganan PIC"
   },
   {
-    "id": "4294968893",
-    "name": "Label",
-    "slug": "label",
-    "width": 78,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968896",
-    "name": "Label",
-    "slug": "label",
-    "width": 84,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968899",
-    "name": "Label",
-    "slug": "label",
-    "width": 75,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968902",
-    "name": "Label",
-    "slug": "label",
-    "width": 81,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968905",
-    "name": "Label",
-    "slug": "label",
-    "width": 82,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968908",
-    "name": "Label",
-    "slug": "label",
-    "width": 177,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968911",
-    "name": "Label",
-    "slug": "label",
-    "width": 261,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968914",
-    "name": "Label",
-    "slug": "label",
-    "width": 120,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968917",
-    "name": "Label",
-    "slug": "label",
-    "width": 67,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968920",
-    "name": "Label",
-    "slug": "label",
-    "width": 173,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968923",
-    "name": "Label",
-    "slug": "label",
-    "width": 137,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968926",
-    "name": "Label",
-    "slug": "label",
-    "width": 120,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968929",
-    "name": "Label",
-    "slug": "label",
-    "width": 59,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968932",
-    "name": "Label",
-    "slug": "label",
-    "width": 91,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968935",
-    "name": "Label",
-    "slug": "label",
-    "width": 150,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968938",
-    "name": "Label",
-    "slug": "label",
-    "width": 178,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968941",
-    "name": "Label",
-    "slug": "label",
-    "width": 67,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968944",
-    "name": "Label",
-    "slug": "label",
-    "width": 173,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968947",
-    "name": "Label",
-    "slug": "label",
-    "width": 178,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968950",
-    "name": "Label",
-    "slug": "label",
-    "width": 137,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968953",
-    "name": "Label",
-    "slug": "label",
-    "width": 120,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968956",
-    "name": "Label",
-    "slug": "label",
-    "width": 59,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968959",
-    "name": "Label",
-    "slug": "label",
-    "width": 155,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968962",
-    "name": "Label",
-    "slug": "label",
-    "width": 102,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968965",
-    "name": "Label",
-    "slug": "label",
-    "width": 134,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968968",
-    "name": "Label",
-    "slug": "label",
-    "width": 141,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
-    "id": "4294968971",
-    "name": "Label",
-    "slug": "label",
-    "width": 116,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "02 · Penanganan PIC"
-  },
-  {
     "id": "4294968973",
     "name": "Sticky",
     "slug": "sticky",
@@ -2297,226 +1517,6 @@
     "height": 104,
     "children": 2,
     "file": "rectangle.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969001",
-    "name": "Label",
-    "slug": "label",
-    "width": 64,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969004",
-    "name": "Label",
-    "slug": "label",
-    "width": 163,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969007",
-    "name": "Label",
-    "slug": "label",
-    "width": 84,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969010",
-    "name": "Label",
-    "slug": "label",
-    "width": 163,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969013",
-    "name": "Label",
-    "slug": "label",
-    "width": 76,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969016",
-    "name": "Label",
-    "slug": "label",
-    "width": 76,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969019",
-    "name": "Label",
-    "slug": "label",
-    "width": 76,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969022",
-    "name": "Label",
-    "slug": "label",
-    "width": 64,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969025",
-    "name": "Label",
-    "slug": "label",
-    "width": 76,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969028",
-    "name": "Label",
-    "slug": "label",
-    "width": 76,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969031",
-    "name": "Label",
-    "slug": "label",
-    "width": 76,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969034",
-    "name": "Label",
-    "slug": "label",
-    "width": 163,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969037",
-    "name": "Label",
-    "slug": "label",
-    "width": 64,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969040",
-    "name": "Label",
-    "slug": "label",
-    "width": 76,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969043",
-    "name": "Label",
-    "slug": "label",
-    "width": 76,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969046",
-    "name": "Label",
-    "slug": "label",
-    "width": 76,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969049",
-    "name": "Label",
-    "slug": "label",
-    "width": 163,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969052",
-    "name": "Label",
-    "slug": "label",
-    "width": 64,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969055",
-    "name": "Label",
-    "slug": "label",
-    "width": 76,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969058",
-    "name": "Label",
-    "slug": "label",
-    "width": 76,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969061",
-    "name": "Label",
-    "slug": "label",
-    "width": 76,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "03 · Self-service"
-  },
-  {
-    "id": "4294969064",
-    "name": "Label",
-    "slug": "label",
-    "width": 163,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
     "page": "03 · Self-service"
   },
   {
@@ -2740,176 +1740,6 @@
     "page": "04 · Notifikasi & proses"
   },
   {
-    "id": "4294969126",
-    "name": "Label",
-    "slug": "label",
-    "width": 154,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "04 · Notifikasi & proses"
-  },
-  {
-    "id": "4294969129",
-    "name": "Label",
-    "slug": "label",
-    "width": 78,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "04 · Notifikasi & proses"
-  },
-  {
-    "id": "4294969132",
-    "name": "Label",
-    "slug": "label",
-    "width": 84,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "04 · Notifikasi & proses"
-  },
-  {
-    "id": "4294969135",
-    "name": "Label",
-    "slug": "label",
-    "width": 75,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "04 · Notifikasi & proses"
-  },
-  {
-    "id": "4294969138",
-    "name": "Label",
-    "slug": "label",
-    "width": 81,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "04 · Notifikasi & proses"
-  },
-  {
-    "id": "4294969141",
-    "name": "Label",
-    "slug": "label",
-    "width": 82,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "04 · Notifikasi & proses"
-  },
-  {
-    "id": "4294969144",
-    "name": "Label",
-    "slug": "label",
-    "width": 177,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "04 · Notifikasi & proses"
-  },
-  {
-    "id": "4294969147",
-    "name": "Label",
-    "slug": "label",
-    "width": 120,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "04 · Notifikasi & proses"
-  },
-  {
-    "id": "4294969150",
-    "name": "Label",
-    "slug": "label",
-    "width": 129,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "04 · Notifikasi & proses"
-  },
-  {
-    "id": "4294969153",
-    "name": "Label",
-    "slug": "label",
-    "width": 108,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "04 · Notifikasi & proses"
-  },
-  {
-    "id": "4294969156",
-    "name": "Label",
-    "slug": "label",
-    "width": 124,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "04 · Notifikasi & proses"
-  },
-  {
-    "id": "4294969159",
-    "name": "Label",
-    "slug": "label",
-    "width": 102,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "04 · Notifikasi & proses"
-  },
-  {
-    "id": "4294969162",
-    "name": "Label",
-    "slug": "label",
-    "width": 139,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "04 · Notifikasi & proses"
-  },
-  {
-    "id": "4294969165",
-    "name": "Label",
-    "slug": "label",
-    "width": 117,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "04 · Notifikasi & proses"
-  },
-  {
-    "id": "4294969168",
-    "name": "Label",
-    "slug": "label",
-    "width": 134,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "04 · Notifikasi & proses"
-  },
-  {
-    "id": "4294969171",
-    "name": "Label",
-    "slug": "label",
-    "width": 141,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "04 · Notifikasi & proses"
-  },
-  {
-    "id": "4294969174",
-    "name": "Label",
-    "slug": "label",
-    "width": 116,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "04 · Notifikasi & proses"
-  },
-  {
     "id": "4294969176",
     "name": "Sticky",
     "slug": "sticky",
@@ -3027,66 +1857,6 @@
     "height": 104,
     "children": 2,
     "file": "rectangle.webp",
-    "page": "06 · Proses kirim & tukar shift"
-  },
-  {
-    "id": "4294969221",
-    "name": "Label",
-    "slug": "label",
-    "width": 70,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "06 · Proses kirim & tukar shift"
-  },
-  {
-    "id": "4294969224",
-    "name": "Label",
-    "slug": "label",
-    "width": 66,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "06 · Proses kirim & tukar shift"
-  },
-  {
-    "id": "4294969227",
-    "name": "Label",
-    "slug": "label",
-    "width": 50,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "06 · Proses kirim & tukar shift"
-  },
-  {
-    "id": "4294969230",
-    "name": "Label",
-    "slug": "label",
-    "width": 45,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "06 · Proses kirim & tukar shift"
-  },
-  {
-    "id": "4294969235",
-    "name": "Label",
-    "slug": "label",
-    "width": 34,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "06 · Proses kirim & tukar shift"
-  },
-  {
-    "id": "4294969238",
-    "name": "Label",
-    "slug": "label",
-    "width": 45,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
     "page": "06 · Proses kirim & tukar shift"
   },
   {
@@ -3237,46 +2007,6 @@
     "height": 104,
     "children": 2,
     "file": "rectangle.webp",
-    "page": "07 · Overlay PIC, notifikasi & publik"
-  },
-  {
-    "id": "4294969288",
-    "name": "Label",
-    "slug": "label",
-    "width": 46,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "07 · Overlay PIC, notifikasi & publik"
-  },
-  {
-    "id": "4294969292",
-    "name": "Label",
-    "slug": "label",
-    "width": 57,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "07 · Overlay PIC, notifikasi & publik"
-  },
-  {
-    "id": "4294969297",
-    "name": "Label",
-    "slug": "label",
-    "width": 67,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
-    "page": "07 · Overlay PIC, notifikasi & publik"
-  },
-  {
-    "id": "4294969301",
-    "name": "Label",
-    "slug": "label",
-    "width": 81,
-    "height": 23,
-    "children": 1,
-    "file": "label.webp",
     "page": "07 · Overlay PIC, notifikasi & publik"
   },
   {
